@@ -9,15 +9,16 @@ The project starts with a Hotel use case to implement and validate the core RAG 
 
 ## Phase 0 — Project Setup & Architecture
 
-- [ ] Define project scope and requirements
+- [x] Define project scope and requirements
 - [ ] Design initial system architecture
-- [ ] Create GitHub repository
-- [ ] Create initial project structure
-- [ ] Setup Django
-- [ ] Setup PostgreSQL
-- [ ] Setup pgvector
-- [ ] Configure environment variables
-- [ ] Create `.env.example`
+- [x] Create GitHub repository
+- [x] Configure .gitignore
+- [x] Create initial project structure
+- [x] Setup Django
+- [x] Setup PostgreSQL
+- [x] Setup pgvector
+- [x] Configure environment variables
+- [x] Create `.env.example`
 - [ ] Create initial database schema
 - [ ] Update project documentation
 
@@ -25,6 +26,8 @@ The project starts with a Hotel use case to implement and validate the core RAG 
 
 - Backend: Django
 - AI Framework: LangChain
+- LLM: Qwen3-8B
+- LLM Runtime (Development): Ollama
 - Database: PostgreSQL
 - Vector Store: PostgreSQL + pgvector
 - External API: Open-Meteo
@@ -229,7 +232,39 @@ Top-K Relevant Chunks
 
 ---
 
-# Phase 8 — Basic RAG
+# Phase 9 — LLM Setup & Integration
+
+Set up the LLM that will be used for answer generation and the Agent.
+
+### Initial LLM Configuration
+
+- Model: Qwen3-8B
+- Development Runtime: Ollama
+
+The LLM and runtime should remain separate in the architecture so the runtime can be changed later if required.
+
+```text
+LangChain
+    ↓
+LLM Interface
+    ↓
+Ollama
+    ↓
+Qwen3-8B
+```
+
+* [ ] Define LLM requirements
+* [ ] Install local LLM runtime
+* [ ] Download and run Qwen3-8B
+* [ ] Test basic generation
+* [ ] Connect LLM to LangChain
+* [ ] Test prompt + response
+* [ ] Measure basic LLM response latency
+* [ ] Document the LLM configuration
+
+---
+
+# Phase 9 — Basic RAG
 
 Connect retrieval to the LLM.
 
@@ -261,7 +296,7 @@ Answer
 
 ---
 
-# Phase 9 — Source Citations
+# Phase 10 — Source Citations
 
 Make the RAG system provide evidence for its answers.
 
@@ -284,7 +319,7 @@ cancellation_policy.pdf — Page 4
 
 ---
 
-# Phase 10 — Unanswerable Questions
+# Phase 11 — Unanswerable Questions
 
 The system must avoid hallucinating information that does not exist in the knowledge base.
 
@@ -308,7 +343,7 @@ Hotel documents.
 
 ---
 
-# Phase 11 — Retrieval Improvement
+# Phase 12 — Retrieval Improvement
 
 Improve the quality of the RAG retrieval pipeline.
 
@@ -324,7 +359,7 @@ Improve the quality of the RAG retrieval pipeline.
 
 ---
 
-# Phase 12 — RAG Evaluation
+# Phase 13 — RAG Evaluation
 
 Create an evaluation dataset and measure the system.
 
@@ -364,7 +399,7 @@ Create an evaluation dataset and measure the system.
 
 ---
 
-# Phase 13 — SQL Tool
+# Phase 14 — SQL Tool
 
 Convert PostgreSQL operations into a LangChain Tool.
 
@@ -384,6 +419,8 @@ PostgreSQL
 * [ ] Implement Customer queries
 * [ ] Test Tool independently
 * [ ] Handle invalid queries safely
+* [ ] Restrict Agent database operations to allowed queries
+* [ ] Add query timeout / result limits where appropriate
 * [ ] Validate database access
 
 ### Example Questions
@@ -398,7 +435,7 @@ How many rooms does Hotel X have?
 
 ---
 
-# Phase 14 — RAG Tool
+# Phase 15 — RAG Tool
 
 Convert the RAG pipeline into a LangChain Tool.
 
@@ -429,7 +466,7 @@ search_hotel_knowledge(question)
 
 ---
 
-# Phase 15 — Weather Tool
+# Phase 16 — Weather Tool
 
 Add real-time external information.
 
@@ -457,7 +494,7 @@ during my trip?
 
 ---
 
-# Phase 16 — LangChain Agent
+# Phase 17 — LangChain Agent
 
 Combine the Tools into an Agent.
 
@@ -485,7 +522,7 @@ Combine the Tools into an Agent.
 
 ---
 
-# Phase 17 — Multi-Tool Agent
+# Phase 18 — Multi-Tool Agent
 
 Test questions that require multiple Tools.
 
@@ -530,7 +567,7 @@ Final Answer + Sources
 
 ---
 
-# Phase 18 — Django Integration
+# Phase 19 — Django Integration
 
 Django is responsible for the application layer and communication with users.
 
@@ -564,7 +601,7 @@ POST /api/documents/upload/
 
 ---
 
-# Phase 19 — Simple Web Interface
+# Phase 20 — Simple Web Interface
 
 Create a simple interface for demonstrating the system.
 
@@ -582,7 +619,7 @@ The main focus of the project is the AI and Agentic RAG system.
 
 ---
 
-# Phase 20 — Dynamic Organization & Department
+# Phase 21 — Dynamic Organization & Department
 
 Extend the Hotel MVP to support the final project requirement.
 
@@ -625,7 +662,7 @@ pgvector
 
 ---
 
-# Phase 21 — Multi-Tenant RAG Isolation
+# Phase 22 — Multi-Tenant RAG Isolation
 
 Ensure that each Organization and Department only accesses its own knowledge.
 
@@ -673,7 +710,7 @@ Filtered Retriever
 
 ---
 
-# Phase 22 — Dynamic Tools & External Integrations
+# Phase 23 — Dynamic Tools & External Integrations
 
 Make Tool availability and external integrations configurable.
 
@@ -703,7 +740,7 @@ permissions, data and RAG knowledge are isolated.
 
 ---
 
-# Phase 23 — Final Testing
+# Phase 24 — Final Testing
 
 * [ ] Test document upload
 * [ ] Test document processing
@@ -724,7 +761,7 @@ permissions, data and RAG knowledge are isolated.
 
 ---
 
-# Phase 24 — Final Documentation
+# Phase 25 — Final Documentation
 
 * [ ] Final architecture diagram
 * [ ] Database ERD
@@ -741,7 +778,7 @@ permissions, data and RAG knowledge are isolated.
 
 ---
 
-# Phase 25 — Final Demonstration
+# Phase 26 — Final Demonstration
 
 ### Basic RAG
 
@@ -808,6 +845,8 @@ Answer + Sources
                          Django
                            ↓
                     LangChain Agent
+                           │
+                          LLM
                            │
              ┌─────────────┼─────────────┐
              ↓             ↓             ↓
