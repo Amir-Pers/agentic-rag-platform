@@ -5,55 +5,67 @@ The project starts with a Hotel use case to implement and validate the core RAG 
 
 ---
 
-# 🗺️ Roadmap
-
-## Phase 0 — Project Setup & Architecture
-
-- [x] Define project scope and requirements
-- [ ] Design initial system architecture
-- [x] Create GitHub repository
-- [x] Configure .gitignore
-- [x] Create initial project structure
-- [x] Setup Django
-- [x] Setup PostgreSQL
-- [x] Setup pgvector
-- [x] Configure environment variables
-- [x] Create `.env.example`
-- [ ] Create initial database schema
-- [ ] Update project documentation
-
 ### Technology Stack
 
 - Backend: Django
 - AI Framework: LangChain
 - LLM: Qwen3-8B
 - LLM Runtime (Development): Ollama
+- Embedding Model: BGE-M3
+- Embedding Runtime (Development): Ollama
 - Database: PostgreSQL
-- Vector Store: PostgreSQL + pgvector
+- Vector Database: PostgreSQL + pgvector
 - External API: Open-Meteo
 - Frontend: Simple Django UI
 
 ---
 
-# Phase 1 — RAG Fundamentals
+# 🗺️ Roadmap
 
-- [ ] Define the RAG architecture
-- [ ] Define the document ingestion pipeline
-- [ ] Define the retrieval pipeline
-- [ ] Define the answer generation pipeline
-- [ ] Define how sources will be returned
-- [ ] Define how unanswerable questions will be handled
+> **Roadmap principle:** Build and validate the system incrementally.  
+> Each phase should be implemented, tested, committed, and then marked as completed.
+>
+> **Embedding decision:** BGE-M3 is the selected embedding model, so the roadmap does **not**
+> include a separate embedding-model selection/comparison phase.
 
-### Basic RAG Pipeline
+---
+
+## Phase 0 — Project Setup & Architecture
+
+- [x] Define project scope and requirements
+- [x] Design initial system architecture
+- [x] Create GitHub repository
+- [x] Configure `.gitignore`
+- [x] Create initial project structure
+- [x] Setup Django
+- [x] Setup PostgreSQL
+- [x] Setup pgvector
+- [x] Configure environment variables
+- [x] Create `.env.example`
+
+---
+
+## Phase 1 — RAG Architecture Definition
+
+Define the interfaces and responsibilities of the core RAG pipeline before implementation.
+
+- [x] Define the RAG architecture
+- [x] Define the document ingestion pipeline
+- [x] Define the retrieval pipeline
+- [x] Define the answer generation pipeline
+- [x] Define source/citation format
+- [x] Define behavior for unanswerable questions
+
+### Target Pipeline
 
 ```text
 Documents
     ↓
-Text Extraction
+Document Processing
     ↓
 Chunking
     ↓
-Embeddings
+BGE-M3 Embeddings
     ↓
 PostgreSQL + pgvector
     ↓
@@ -61,54 +73,49 @@ Retrieval
     ↓
 Context
     ↓
-LLM
+Qwen3-8B
     ↓
 Answer + Sources
-````
+```
 
 ---
 
-# Phase 2 — Hotel Business Database
+## Phase 2 — Hotel Business Database
 
-Create the structured Hotel business data.
+Create the structured data that will later be accessed through the SQL Tool.
 
-### Database Entities
+### Models
 
-* [ ] Create Hotel model
-* [ ] Create Room model
-* [ ] Create Customer model
-* [ ] Create Booking model
-* [ ] Define relationships between models
-* [ ] Create database migrations
-* [ ] Add sample Hotel data
-* [ ] Add sample Room data
-* [ ] Add sample Customer data
-* [ ] Add sample Booking data
+- [ ] Create Hotel model
+- [ ] Create Room model
+- [ ] Create Customer model
+- [ ] Create Booking model
+- [ ] Define model relationships
+- [ ] Create migrations
+- [ ] Add realistic sample data
 
-### Required Operations
+### Database Operations
 
-* [ ] Search hotels
-* [ ] Search rooms
-* [ ] Check room availability
-* [ ] Search customer bookings
-* [ ] Search booking information
-* [ ] Test database queries
+- [ ] Search hotels
+- [ ] Search rooms
+- [ ] Check room availability
+- [ ] Search customer bookings
+- [ ] Search booking information
+- [ ] Test database queries
 
 ---
 
-# Phase 3 — Hotel Documents
+## Phase 3 — Hotel Knowledge Base
 
-Create the knowledge base for the Hotel RAG.
+Create a small, realistic document collection for the Hotel RAG.
 
-### Documents
-
-* [ ] Add cancellation policy
-* [ ] Add hotel rules
-* [ ] Add check-in policy
-* [ ] Add breakfast policy
-* [ ] Add FAQ
-* [ ] Organize documents
-* [ ] Define document metadata
+- [ ] Add cancellation policy
+- [ ] Add hotel rules
+- [ ] Add check-in policy
+- [ ] Add breakfast policy
+- [ ] Add FAQ
+- [ ] Organize documents
+- [ ] Define document metadata
 
 Example:
 
@@ -123,9 +130,9 @@ documents/
 
 ---
 
-# Phase 4 — Document Processing
+## Phase 4 — Document Processing
 
-Implement the document ingestion pipeline.
+Implement the ingestion pipeline.
 
 ```text
 PDF
@@ -138,140 +145,126 @@ Text Cleaning
  ↓
 Metadata
  ↓
-Chunking
+Chunks
 ```
 
-* [ ] Implement PDF loading
-* [ ] Extract text from documents
-* [ ] Clean extracted text
-* [ ] Preserve document metadata
-* [ ] Preserve page numbers
-* [ ] Preserve document names
-* [ ] Preserve section information
-* [ ] Create standardized document objects
-* [ ] Test document processing
+- [ ] Implement PDF loading
+- [ ] Extract text
+- [ ] Clean extracted text
+- [ ] Preserve document name
+- [ ] Preserve page number
+- [ ] Preserve section information when available
+- [ ] Create standardized document/chunk objects
+- [ ] Test document processing
 
-### Example Metadata
+### Minimum Metadata
 
 ```json
 {
-    "document": "cancellation_policy.pdf",
-    "page": 4,
-    "section": "Cancellation Policy"
+  "document": "cancellation_policy.pdf",
+  "page": 4,
+  "section": "Cancellation Policy"
 }
 ```
 
 ---
 
-# Phase 5 — Document Chunking
+## Phase 5 — Chunking
 
-Implement and evaluate document chunking.
+Implement a practical chunking strategy and validate it against the Hotel documents.
 
-* [ ] Implement text chunking
-* [ ] Test different chunk sizes
-* [ ] Test different chunk overlaps
-* [ ] Test paragraph-based chunking
-* [ ] Test section-based chunking
-* [ ] Compare retrieval quality
-* [ ] Select the initial chunking strategy
+- [ ] Implement initial chunking strategy
+- [ ] Test chunk size
+- [ ] Test chunk overlap
+- [ ] Test paragraph/section boundaries where appropriate
+- [ ] Inspect generated chunks manually
+- [ ] Select and document the initial strategy
 
-### Goal
-
-Find a chunking strategy that provides good retrieval quality while keeping enough context for the LLM.
+> Do not perform a large optimization study yet. The goal is to obtain a reliable baseline for the first working RAG.
 
 ---
 
-# Phase 6 — Embeddings & pgvector
+## Phase 6 — BGE-M3 Embeddings & pgvector
 
-Build the vector storage pipeline.
+Build the embedding and vector-storage pipeline using **BGE-M3**.
 
 ```text
 Document Chunk
       ↓
-Embedding Model
+BGE-M3
       ↓
 Embedding Vector
       ↓
 PostgreSQL + pgvector
 ```
 
-* [ ] Select embedding model
-* [ ] Generate embeddings
-* [ ] Configure pgvector
-* [ ] Store document chunks
-* [ ] Store embeddings
-* [ ] Store metadata
-* [ ] Create vector indexes if required
-* [ ] Test vector storage
-* [ ] Test vector similarity search
+- [ ] Configure BGE-M3
+- [ ] Connect BGE-M3 through the selected runtime
+- [ ] Generate document embeddings
+- [ ] Generate query embeddings
+- [ ] Store chunks in PostgreSQL
+- [ ] Store embeddings in pgvector
+- [ ] Store required metadata
+- [ ] Configure vector index if required
+- [ ] Test vector storage
+- [ ] Test vector similarity search
 
 ---
 
-# Phase 7 — Semantic Search
+## Phase 7 — Semantic Retrieval
 
-Implement semantic search before connecting it to the LLM.
+Implement retrieval independently from the LLM.
 
 ```text
 User Question
       ↓
-Question Embedding
+BGE-M3 Query Embedding
       ↓
 Vector Search
       ↓
-Top-K Relevant Chunks
+Top-K Chunks
 ```
 
-* [ ] Implement similarity search
-* [ ] Implement Top-K retrieval
-* [ ] Return document name
-* [ ] Return page number
-* [ ] Return similarity information
-* [ ] Display retrieved chunks
-* [ ] Test semantic search
-* [ ] Analyze incorrect retrievals
+- [ ] Implement similarity search
+- [ ] Implement Top-K retrieval
+- [ ] Return document name
+- [ ] Return page number
+- [ ] Return chunk text
+- [ ] Return similarity/distance information
+- [ ] Display retrieved chunks
+- [ ] Test relevant questions
+- [ ] Test similar-wording questions
+- [ ] Analyze incorrect retrievals
 
 ---
 
-# Phase 9 — LLM Setup & Integration
+## Phase 8 — LLM Setup
 
-Set up the LLM that will be used for answer generation and the Agent.
+Configure the answer-generation model.
 
-### Initial LLM Configuration
+### LLM
 
-- Model: Qwen3-8B
-- Development Runtime: Ollama
+- Model: **Qwen3-8B**
+- Development runtime: **Ollama**
 
-The LLM and runtime should remain separate in the architecture so the runtime can be changed later if required.
-
-```text
-LangChain
-    ↓
-LLM Interface
-    ↓
-Ollama
-    ↓
-Qwen3-8B
-```
-
-* [ ] Define LLM requirements
-* [ ] Install local LLM runtime
-* [ ] Download and run Qwen3-8B
-* [ ] Test basic generation
-* [ ] Connect LLM to LangChain
-* [ ] Test prompt + response
-* [ ] Measure basic LLM response latency
-* [ ] Document the LLM configuration
+- [ ] Install/configure Ollama
+- [ ] Download and run Qwen3-8B
+- [ ] Test basic generation
+- [ ] Connect Qwen3-8B to LangChain
+- [ ] Define the initial RAG prompt
+- [ ] Test prompt + response
+- [ ] Document the configuration
 
 ---
 
-# Phase 9 — Basic RAG
+## Phase 9 — Basic RAG
 
-Connect retrieval to the LLM.
+Connect retrieval to Qwen3-8B.
 
 ```text
 User Question
       ↓
-Question Embedding
+BGE-M3 Query Embedding
       ↓
 Vector Search
       ↓
@@ -279,129 +272,86 @@ Relevant Chunks
       ↓
 Prompt + Context
       ↓
-LLM
+Qwen3-8B
       ↓
 Answer
 ```
 
-* [ ] Implement Retriever
-* [ ] Create RAG prompt
-* [ ] Pass retrieved context to LLM
-* [ ] Generate answer
-* [ ] Test factual questions
-* [ ] Test multi-step questions
-* [ ] Test numerical questions
-* [ ] Test date-related questions
-* [ ] Test ambiguous questions
+- [ ] Implement Retriever
+- [ ] Create RAG prompt
+- [ ] Pass retrieved context to the LLM
+- [ ] Generate grounded answers
+- [ ] Test factual questions
+- [ ] Test numerical questions
+- [ ] Test date-related questions
+- [ ] Test multi-piece questions
+- [ ] Test ambiguous questions
 
 ---
 
-# Phase 10 — Source Citations
+## Phase 10 — Sources & Unanswerable Questions
 
-Make the RAG system provide evidence for its answers.
+Make the RAG trustworthy before moving to Agentic behavior.
 
-* [ ] Return source document
-* [ ] Return page number
-* [ ] Return relevant chunk
-* [ ] Display sources with the answer
-* [ ] Verify citation correctness
+### Sources
 
-### Example
+- [ ] Return source document
+- [ ] Return page number
+- [ ] Return relevant chunk
+- [ ] Display sources with the answer
+- [ ] Verify citation correctness
 
-```text
-Answer:
-The cancellation policy allows free cancellation up to 48 hours
-before check-in.
+### Unanswerable Questions
 
-Source:
-cancellation_policy.pdf — Page 4
-```
-
----
-
-# Phase 11 — Unanswerable Questions
-
-The system must avoid hallucinating information that does not exist in the knowledge base.
-
-* [ ] Test questions that exist in documents
-* [ ] Test questions that do not exist
-* [ ] Test unrelated questions
-* [ ] Test ambiguous questions
-* [ ] Implement "information not found" behavior
-* [ ] Verify hallucination prevention
-
-### Example
-
-```text
-User:
-What is the population of Tehran?
-
-System:
-I could not find this information in the available
-Hotel documents.
-```
+- [ ] Test questions that exist in documents
+- [ ] Test questions that do not exist
+- [ ] Test unrelated questions
+- [ ] Test ambiguous questions
+- [ ] Implement "information not found" behavior
+- [ ] Verify that unsupported answers are not invented
 
 ---
 
-# Phase 12 — Retrieval Improvement
+## Phase 11 — RAG Evaluation & Retrieval Optimization
 
-Improve the quality of the RAG retrieval pipeline.
-
-* [ ] Test different Top-K values
-* [ ] Compare chunk sizes
-* [ ] Compare chunk overlaps
-* [ ] Compare embedding configurations
-* [ ] Test keyword search
-* [ ] Test vector search
-* [ ] Test hybrid search if needed
-* [ ] Test reranking if needed
-* [ ] Select the best retrieval configuration
-
----
-
-# Phase 13 — RAG Evaluation
-
-Create an evaluation dataset and measure the system.
+Create a small evaluation set and optimize only the components that need improvement.
 
 ### Evaluation Dataset
 
-* [ ] Create 30–50 questions
-* [ ] Create factual questions
-* [ ] Create multi-step questions
-* [ ] Create numerical questions
-* [ ] Create date-related questions
-* [ ] Create similar-wording questions
-* [ ] Create unanswerable questions
-* [ ] Define expected answers
-* [ ] Define expected sources
+- [ ] Create 30–50 representative questions
+- [ ] Include factual questions
+- [ ] Include numerical/date questions
+- [ ] Include multi-piece questions
+- [ ] Include similar-wording questions
+- [ ] Include unanswerable questions
+- [ ] Define expected answers
+- [ ] Define expected sources
 
-### Evaluation Metrics
+### Baseline Metrics
 
-* [ ] Retrieval accuracy
+- [ ] Retrieval accuracy
+- [ ] Answer accuracy
+- [ ] Citation accuracy
+- [ ] Hallucination rate
+- [ ] Response latency
 
-* [ ] Answer accuracy
+### Optimization
 
-* [ ] Citation accuracy
+- [ ] Test different Top-K values
+- [ ] Revisit chunk size/overlap if retrieval is weak
+- [ ] Evaluate vector search baseline
+- [ ] Add hybrid search only if the baseline needs it
+- [ ] Add reranking only if retrieval quality justifies it
+- [ ] Select and document the final retrieval configuration
+- [ ] Record evaluation results
 
-* [ ] Hallucination rate
-
-* [ ] Response time
-
-* [ ] Token usage
-
-* [ ] API cost
-
-* [ ] Compare different configurations
-
-* [ ] Identify the best configuration
-
-* [ ] Document evaluation results
+> **BGE-M3 is already selected.** Do not add a generic "compare embedding models" task unless there is a concrete reason to challenge this decision.
 
 ---
 
-# Phase 14 — SQL Tool
+## Phase 12 — SQL Tool
 
-Convert PostgreSQL operations into a LangChain Tool.
+Expose the structured Hotel database as a controlled LangChain Tool.
 
 ```text
 Agent
@@ -411,33 +361,23 @@ SQL Tool
 PostgreSQL
 ```
 
-* [ ] Create SQL Tool
-* [ ] Connect Tool to PostgreSQL
-* [ ] Implement Hotel queries
-* [ ] Implement Room queries
-* [ ] Implement Booking queries
-* [ ] Implement Customer queries
-* [ ] Test Tool independently
-* [ ] Handle invalid queries safely
-* [ ] Restrict Agent database operations to allowed queries
-* [ ] Add query timeout / result limits where appropriate
-* [ ] Validate database access
-
-### Example Questions
-
-```text
-Which rooms are available?
-
-What is my booking date?
-
-How many rooms does Hotel X have?
-```
+- [ ] Create SQL Tool
+- [ ] Connect Tool to PostgreSQL
+- [ ] Implement Hotel queries
+- [ ] Implement Room queries
+- [ ] Implement Booking queries
+- [ ] Implement Customer queries
+- [ ] Test Tool independently
+- [ ] Handle invalid queries safely
+- [ ] Restrict allowed database operations
+- [ ] Add query/result limits where appropriate
+- [ ] Validate database access
 
 ---
 
-# Phase 15 — RAG Tool
+## Phase 13 — RAG Tool
 
-Convert the RAG pipeline into a LangChain Tool.
+Expose the validated RAG pipeline as a LangChain Tool.
 
 ```text
 Agent
@@ -451,14 +391,14 @@ pgvector
 Hotel Documents
 ```
 
-* [ ] Create RAG Tool
-* [ ] Connect Tool to Retriever
-* [ ] Return relevant context
-* [ ] Return source information
-* [ ] Handle unavailable information
-* [ ] Test Tool independently
+- [ ] Create RAG Tool
+- [ ] Connect Tool to the validated Retriever
+- [ ] Return relevant context
+- [ ] Return source information
+- [ ] Handle unavailable information
+- [ ] Test Tool independently
 
-### Example
+Example:
 
 ```text
 search_hotel_knowledge(question)
@@ -466,7 +406,7 @@ search_hotel_knowledge(question)
 
 ---
 
-# Phase 16 — Weather Tool
+## Phase 14 — Weather Tool
 
 Add real-time external information.
 
@@ -478,121 +418,85 @@ Weather Tool
 Open-Meteo API
 ```
 
-* [ ] Implement Weather Tool
-* [ ] Get current weather
-* [ ] Get weather forecast
-* [ ] Support different locations
-* [ ] Handle API errors
-* [ ] Test Tool independently
-
-### Example
-
-```text
-What will the weather be like in Tehran
-during my trip?
-```
+- [ ] Implement Weather Tool
+- [ ] Get current weather
+- [ ] Get weather forecast
+- [ ] Support different locations
+- [ ] Handle API errors
+- [ ] Test Tool independently
 
 ---
 
-# Phase 17 — LangChain Agent
+## Phase 15 — LangChain Agent
 
-Combine the Tools into an Agent.
+Combine the validated Tools.
 
 ```text
-                    User
-                      ↓
-              LangChain Agent
-                      │
-          ┌───────────┼───────────┐
-          ↓           ↓           ↓
-      SQL Tool      RAG Tool   Weather Tool
-          ↓           ↓           ↓
-     PostgreSQL    pgvector    Open-Meteo
+                         User
+                           ↓
+                    LangChain Agent
+                           │
+                          LLM
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+          SQL Tool      RAG Tool   Weather Tool
+              ↓            ↓            ↓
+         PostgreSQL     pgvector    Open-Meteo
 ```
 
-* [ ] Create LangChain Agent
-* [ ] Register SQL Tool
-* [ ] Register RAG Tool
-* [ ] Register Weather Tool
-* [ ] Define Tool descriptions
-* [ ] Test Tool selection
-* [ ] Test Agent responses
-* [ ] Test Tool errors
-* [ ] Test Agent fallback behavior
+- [ ] Create LangChain Agent
+- [ ] Register SQL Tool
+- [ ] Register RAG Tool
+- [ ] Register Weather Tool
+- [ ] Define clear Tool descriptions
+- [ ] Test Tool selection
+- [ ] Test Agent responses
+- [ ] Test Tool errors
+- [ ] Test Agent fallback behavior
 
 ---
 
-# Phase 18 — Multi-Tool Agent
+## Phase 16 — Multi-Tool Agent
 
-Test questions that require multiple Tools.
+Validate questions requiring one or multiple Tools.
 
-### Example
+- [ ] Test SQL-only questions
+- [ ] Test RAG-only questions
+- [ ] Test Weather-only questions
+- [ ] Test SQL + RAG
+- [ ] Test SQL + Weather
+- [ ] Test RAG + Weather
+- [ ] Test SQL + RAG + Weather
+- [ ] Analyze Tool selection
+- [ ] Analyze final answer quality
+
+Example:
 
 ```text
 I have a booking from August 20 to August 23.
-What will the weather be like and what is the
-cancellation policy?
+What will the weather be like and what is
+the cancellation policy?
 ```
-
-Expected flow:
-
-```text
-User
- ↓
-Agent
- ├── SQL Tool
- │     ↓
- │   Booking Information
- │
- ├── Weather Tool
- │     ↓
- │   Weather Forecast
- │
- └── RAG Tool
-       ↓
-     Cancellation Policy
- ↓
-Final Answer + Sources
-```
-
-* [ ] Test SQL-only questions
-* [ ] Test RAG-only questions
-* [ ] Test Weather-only questions
-* [ ] Test SQL + RAG
-* [ ] Test SQL + Weather
-* [ ] Test RAG + Weather
-* [ ] Test SQL + RAG + Weather
-* [ ] Analyze Agent Tool selection
-* [ ] Analyze final answer quality
 
 ---
 
-# Phase 19 — Django Integration
+## Phase 17 — Django Application Integration
 
-Django is responsible for the application layer and communication with users.
-
-```text
-User
- ↓
-Django
- ↓
-LangChain Agent
- ↓
-Tools
-```
+Connect the validated Agentic RAG system to Django.
 
 ### Django Responsibilities
 
-* [ ] User authentication
-* [ ] User management
-* [ ] API endpoints
-* [ ] Chat endpoint
-* [ ] Document upload endpoint
-* [ ] Chat sessions
-* [ ] Error handling
-* [ ] Connect Django to LangChain Agent
+- [ ] User authentication
+- [ ] User management
+- [ ] API endpoints
+- [ ] Chat endpoint
+- [ ] Document upload endpoint
+- [ ] Chat sessions if required
+- [ ] Error handling
+- [ ] Connect Django to LangChain Agent
 
-### Example API
+Example:
 
 ```text
 POST /api/chat/
@@ -601,27 +505,25 @@ POST /api/documents/upload/
 
 ---
 
-# Phase 20 — Simple Web Interface
+## Phase 18 — Simple Web Interface
 
-Create a simple interface for demonstrating the system.
+Build only the UI required to demonstrate the system.
 
-* [ ] Create chat page
-* [ ] Add question input
-* [ ] Display Agent answer
-* [ ] Display sources
-* [ ] Add document upload
-* [ ] Display basic chat history
-* [ ] Test complete user flow
+- [ ] Create chat page
+- [ ] Add question input
+- [ ] Display Agent answer
+- [ ] Display sources
+- [ ] Add document upload
+- [ ] Display basic chat history if required
+- [ ] Test complete user flow
 
-The frontend should remain simple.
-
-The main focus of the project is the AI and Agentic RAG system.
+> Keep the frontend simple. The main focus is the AI and Agentic RAG system.
 
 ---
 
-# Phase 21 — Dynamic Organization & Department
+## Phase 19 — Dynamic Organization & Department
 
-Extend the Hotel MVP to support the final project requirement.
+Extend the validated Hotel MVP to support independent RAGs.
 
 ```text
 Organization
@@ -632,65 +534,61 @@ RAG
       ↓
 Documents
       ↓
-Chunks + Embeddings
+Chunks + BGE-M3 Embeddings
       ↓
 pgvector
 ```
 
 ### Organization
 
-* [ ] Create Organization model
-* [ ] Create Organization API
-* [ ] Create Organization management
-* [ ] Connect users to organizations
+- [ ] Create Organization model
+- [ ] Create Organization management/API
+- [ ] Connect users to Organizations
 
 ### Department
 
-* [ ] Create Department model
-* [ ] Connect Department to Organization
-* [ ] Create Department API
-* [ ] Allow organizations to create departments
+- [ ] Create Department model
+- [ ] Connect Department to Organization
+- [ ] Create Department management/API
 
 ### Dynamic RAG
 
-* [ ] Create RAG configuration model
-* [ ] Connect RAG to Department
-* [ ] Upload documents to a specific RAG
-* [ ] Process documents dynamically
-* [ ] Generate embeddings dynamically
-* [ ] Store RAG metadata
+- [ ] Create RAG configuration model
+- [ ] Connect RAG to Department
+- [ ] Upload documents to a specific RAG
+- [ ] Process documents dynamically
+- [ ] Generate BGE-M3 embeddings dynamically
+- [ ] Store RAG metadata
 
 ---
 
-# Phase 22 — Multi-Tenant RAG Isolation
+## Phase 20 — Multi-Tenant RAG Isolation & Permissions
 
-Ensure that each Organization and Department only accesses its own knowledge.
+Ensure every Organization/Department/RAG can access only its own knowledge.
 
-### Metadata
-
-Each vector should contain information such as:
+### Vector Metadata
 
 ```json
 {
-    "organization_id": 1,
-    "department_id": 3,
-    "rag_id": 5,
-    "document_id": 17
+  "organization_id": 1,
+  "department_id": 3,
+  "rag_id": 5,
+  "document_id": 17
 }
 ```
 
-* [ ] Add `organization_id` metadata
-* [ ] Add `department_id` metadata
-* [ ] Add `rag_id` metadata
-* [ ] Implement metadata filtering
-* [ ] Restrict retrieval by Organization
-* [ ] Restrict retrieval by Department
-* [ ] Restrict retrieval by RAG
-* [ ] Test cross-organization access
-* [ ] Test cross-department access
-* [ ] Test permission boundaries
+- [ ] Add `organization_id` metadata
+- [ ] Add `department_id` metadata
+- [ ] Add `rag_id` metadata
+- [ ] Implement metadata filtering
+- [ ] Restrict retrieval by Organization
+- [ ] Restrict retrieval by Department
+- [ ] Restrict retrieval by RAG
+- [ ] Test cross-organization access
+- [ ] Test cross-department access
+- [ ] Test permission boundaries
 
-### Important Security Rule
+### Security Rule
 
 Organization and Department context must come from authenticated application state, not from the LLM.
 
@@ -710,19 +608,19 @@ Filtered Retriever
 
 ---
 
-# Phase 23 — Dynamic Tools & External Integrations
+## Phase 21 — Dynamic Tools & External Integrations
 
-Make Tool availability and external integrations configurable.
+Make Tool availability configurable per Organization/Department.
 
-* [ ] Define Tool configuration model
-* [ ] Define external integration model
-* [ ] Support Organization-specific integrations
-* [ ] Support dynamic Tool configuration
-* [ ] Dynamically determine available Tools
-* [ ] Test Tool availability per Organization
-* [ ] Test Tool availability per Department
+- [ ] Define Tool configuration model
+- [ ] Define external integration model
+- [ ] Support Organization-specific integrations
+- [ ] Support dynamic Tool configuration
+- [ ] Determine available Tools from application configuration
+- [ ] Test Tool availability per Organization
+- [ ] Test Tool availability per Department
 
-### Example
+Example:
 
 ```text
 Organization A
@@ -735,77 +633,77 @@ Organization B
 └── Finance RAG Tool
 ```
 
-The infrastructure can remain shared while configuration,
-permissions, data and RAG knowledge are isolated.
+---
+
+## Phase 22 — End-to-End Testing
+
+Run the complete system after all major components are integrated.
+
+- [ ] Test document upload
+- [ ] Test document processing
+- [ ] Test BGE-M3 indexing
+- [ ] Test semantic retrieval
+- [ ] Test RAG
+- [ ] Test source citations
+- [ ] Test unanswerable questions
+- [ ] Test SQL Tool
+- [ ] Test Weather Tool
+- [ ] Test Agent
+- [ ] Test multi-tool questions
+- [ ] Test Organization isolation
+- [ ] Test Department isolation
+- [ ] Test permissions
+- [ ] Test API errors
+- [ ] Test basic performance
 
 ---
 
-# Phase 24 — Final Testing
+## Phase 23 — Final Documentation
 
-* [ ] Test document upload
-* [ ] Test document processing
-* [ ] Test indexing
-* [ ] Test semantic search
-* [ ] Test RAG
-* [ ] Test SQL Tool
-* [ ] Test Weather Tool
-* [ ] Test Agent
-* [ ] Test multi-tool questions
-* [ ] Test source citations
-* [ ] Test unanswerable questions
-* [ ] Test Organization isolation
-* [ ] Test Department isolation
-* [ ] Test permissions
-* [ ] Test API errors
-* [ ] Test performance
+- [ ] Final architecture diagram
+- [ ] Database ERD
+- [ ] RAG pipeline diagram
+- [ ] Agent / Tool architecture
+- [ ] API documentation
+- [ ] Setup instructions
+- [ ] Environment configuration
+- [ ] Chunking strategy and results
+- [ ] Retrieval configuration and results
+- [ ] Evaluation results
+- [ ] Important technical decisions
+- [ ] Known limitations
 
 ---
 
-# Phase 25 — Final Documentation
-
-* [ ] Final architecture diagram
-* [ ] Database ERD
-* [ ] RAG pipeline diagram
-* [ ] Agent / Tool architecture
-* [ ] API documentation
-* [ ] Setup instructions
-* [ ] Environment configuration
-* [ ] Chunking results
-* [ ] Retrieval results
-* [ ] Evaluation results
-* [ ] Technical decisions
-* [ ] Known limitations
-
----
-
-# Phase 26 — Final Demonstration
+## Phase 24 — Final Demonstration
 
 ### Basic RAG
 
-* [ ] Upload Hotel documents
-* [ ] Process and index documents
-* [ ] Ask a question
-* [ ] Retrieve relevant information
-* [ ] Generate an answer
-* [ ] Display source document and page
+- [ ] Upload Hotel documents
+- [ ] Process and index documents
+- [ ] Ask a question
+- [ ] Retrieve relevant information
+- [ ] Generate an answer
+- [ ] Display source document and page
+- [ ] Demonstrate an unanswerable question
 
 ### Agent
 
-* [ ] Ask a SQL question
-* [ ] Ask a RAG question
-* [ ] Ask a Weather question
-* [ ] Ask a multi-tool question
-* [ ] Show which Tool the Agent selected
+- [ ] Ask a SQL question
+- [ ] Ask a RAG question
+- [ ] Ask a Weather question
+- [ ] Ask a multi-tool question
+- [ ] Show which Tool the Agent selected
 
 ### Dynamic RAG
 
-* [ ] Create an Organization
-* [ ] Create Departments
-* [ ] Create independent RAGs
-* [ ] Upload Department-specific documents
-* [ ] Ask questions inside each RAG
-* [ ] Demonstrate data isolation
-* [ ] Demonstrate multiple Organizations
+- [ ] Create an Organization
+- [ ] Create Departments
+- [ ] Create independent RAGs
+- [ ] Upload Department-specific documents
+- [ ] Ask questions inside each RAG
+- [ ] Demonstrate data isolation
+- [ ] Demonstrate multiple Organizations
 
 ---
 
@@ -820,11 +718,13 @@ Document Processor
     ↓
 Text Chunks
     ↓
-Embeddings
+BGE-M3
     ↓
 pgvector
     ↑
 User Question
+    ↓
+BGE-M3
     ↓
 Similarity Search
     ↓
@@ -832,7 +732,7 @@ Relevant Chunks
     ↓
 Prompt + Context
     ↓
-LLM
+Qwen3-8B
     ↓
 Answer + Sources
 ```
@@ -848,11 +748,11 @@ Answer + Sources
                            │
                           LLM
                            │
-             ┌─────────────┼─────────────┐
-             ↓             ↓             ↓
-         SQL Tool       RAG Tool    Weather Tool
-             ↓             ↓             ↓
-       PostgreSQL      pgvector    Open-Meteo
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+          SQL Tool      RAG Tool   Weather Tool
+              ↓            ↓            ↓
+         PostgreSQL     pgvector    Open-Meteo
 ```
 
 ## Stage 3 — Dynamic Multi-Tenant RAG
@@ -862,26 +762,26 @@ Answer + Sources
                            ↓
                          Django
                            ↓
-                  Authentication
+                     Authentication
                            ↓
-               Organization / Department
+                 Organization / Department
                            ↓
                     Runtime Context
                            ↓
-                   LangChain Agent
+                    LangChain Agent
                            │
-             ┌─────────────┼─────────────┐
-             ↓             ↓             ↓
-         SQL Tool       RAG Tool    External Tools
-             ↓             ↓             ↓
-       PostgreSQL      pgvector       APIs
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+          SQL Tool      RAG Tool   External Tools
+              ↓            ↓            ↓
+        PostgreSQL      pgvector       APIs
                            │
-                  Metadata Filtering
+                    Metadata Filtering
                            │
-                  ┌────────┴────────┐
-                  ↓                 ↓
-             Organization       Department
-                  ↓                 ↓
+                 ┌─────────┴─────────┐
+                 ↓                   ↓
+            Organization        Department
+                 ↓                   ↓
                     Independent RAGs
 ```
 
@@ -891,18 +791,16 @@ Answer + Sources
 
 Build an Agentic RAG platform that can:
 
-* [ ] Understand the user's question
-* [ ] Select the appropriate Tool
-* [ ] Retrieve information from structured data
-* [ ] Retrieve information from private documents
-* [ ] Access external real-time information when required
-* [ ] Combine information from multiple sources
-* [ ] Provide answers with supporting sources
-* [ ] Avoid hallucinating unavailable information
-* [ ] Support multiple Organizations
-* [ ] Support multiple Departments per Organization
-* [ ] Dynamically create independent RAGs
-* [ ] Keep Organization and Department data isolated
-* [ ] Dynamically manage Tools and integrations
-
-```
+- [ ] Understand the user's question
+- [ ] Select the appropriate Tool
+- [ ] Retrieve information from structured data
+- [ ] Retrieve information from private documents
+- [ ] Access external real-time information when required
+- [ ] Combine information from multiple sources
+- [ ] Provide answers with supporting sources
+- [ ] Avoid hallucinating unavailable information
+- [ ] Support multiple Organizations
+- [ ] Support multiple Departments per Organization
+- [ ] Dynamically create independent RAGs
+- [ ] Keep Organization and Department data isolated
+- [ ] Dynamically manage Tools and integrations

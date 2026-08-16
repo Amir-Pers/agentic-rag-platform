@@ -30,3 +30,7 @@ htmlcov/
 
 # Logs
 *.log
+
+# documents
+documents/*
+!documents/.gitkeep
