@@ -1,4 +1,3 @@
-````markdown
 # agentic-rag-platform
 
 The project starts with a Hotel use case to implement and validate the core RAG and Agentic AI architecture. After validating the basic system, it will be extended to support dynamic Organizations, Departments, and independent RAGs.
@@ -84,14 +83,18 @@ Answer + Sources
 
 Create the structured data that will later be accessed through the SQL Tool.
 
+### Django App
+
+- [x] Create Django app for Hotel domain
+
 ### Models
 
-- [ ] Create Hotel model
-- [ ] Create Room model
-- [ ] Create Customer model
-- [ ] Create Booking model
-- [ ] Define model relationships
-- [ ] Create migrations
+- [x] Create Hotel model
+- [x] Create Room model
+- [x] Create Customer model
+- [x] Create Booking model
+- [x] Define model relationships
+- [x] Create migrations
 - [ ] Add realistic sample data
 
 ### Database Operations

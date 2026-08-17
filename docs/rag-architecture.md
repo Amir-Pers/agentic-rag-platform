@@ -1,6 +1,3 @@
-حتماً. این محتوای پیشنهادی برای `docs/rag-architecture.md` است. فعلاً **کد implementation داخلش نیست** و فقط قراردادهای معماری Phase 1 را ثبت می‌کند.
-
-````md
 # RAG Architecture
 
 ## 1. Overview
@@ -69,6 +66,7 @@ User ──→ Django ──→ Agent / RAG
              ┌─────────┴─────────┐
              ▼                   ▼
           Answer              Sources
+
 ````
 
 The query path is:
