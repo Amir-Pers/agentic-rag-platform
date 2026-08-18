@@ -112,13 +112,13 @@ Create the structured data that will later be accessed through the SQL Tool.
 
 Create a small, realistic document collection for the Hotel RAG.
 
-- [ ] Add cancellation policy
-- [ ] Add hotel rules
-- [ ] Add check-in policy
-- [ ] Add breakfast policy
-- [ ] Add FAQ
-- [ ] Organize documents
-- [ ] Define document metadata
+- [x] Add cancellation policy
+- [x] Add hotel rules
+- [x] Add check-in policy
+- [x] Add breakfast policy
+- [x] Add FAQ
+- [x] Organize documents
+- [x] Define document metadata
 
 Example:
 
