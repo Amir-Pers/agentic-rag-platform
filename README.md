@@ -104,7 +104,7 @@ Create the structured data that will later be accessed through the SQL Tool.
 - [x] Check room availability
 - [x] Search customer bookings
 - [x] Search booking information
-- [] Test database queries
+- [x] Test database queries
 
 ---
 
