@@ -95,16 +95,16 @@ Create the structured data that will later be accessed through the SQL Tool.
 - [x] Create Booking model
 - [x] Define model relationships
 - [x] Create migrations
-- [ ] Add realistic sample data
+- [x] Add realistic sample data
 
 ### Database Operations
 
-- [ ] Search hotels
-- [ ] Search rooms
-- [ ] Check room availability
-- [ ] Search customer bookings
-- [ ] Search booking information
-- [ ] Test database queries
+- [x] Search hotels
+- [x] Search rooms
+- [x] Check room availability
+- [x] Search customer bookings
+- [x] Search booking information
+- [] Test database queries
 
 ---
 
