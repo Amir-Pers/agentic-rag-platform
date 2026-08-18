@@ -17,6 +17,9 @@ class Hotel(models.Model):
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
 
+    def __str__(self):
+        return self.name
+
 
 class Room(models.Model):
 
@@ -24,11 +27,17 @@ class Room(models.Model):
     room_number = models.CharField(max_length=20)
     capacity = models.PositiveSmallIntegerField()
     price_per_night = models.DecimalField(max_digits=10, decimal_places=2,)
+
+    def __str__(self):
+        return self.room_number
     
 
 class Customer(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
 
 
 class Booking(models.Model):
