@@ -140,25 +140,25 @@ Implement the ingestion pipeline.
 ```text
 PDF
  ↓
-Document Loader
+PyPDFLoader
  ↓
 Text Extraction
  ↓
 Text Cleaning
  ↓
-Metadata
+Standard Metadata
  ↓
-Chunks
+LangChain Document
 ```
 
-- [ ] Implement PDF loading
-- [ ] Extract text
-- [ ] Clean extracted text
-- [ ] Preserve document name
-- [ ] Preserve page number
-- [ ] Preserve section information when available
-- [ ] Create standardized document/chunk objects
-- [ ] Test document processing
+- [x] Implement PDF loading
+- [x] Extract text
+- [x] Clean extracted text
+- [x] Preserve document name
+- [x] Preserve page number
+- [x] Preserve section information when available
+- [x] Create standardized document/chunk objects
+- [x] Test document processing
 
 ### Minimum Metadata
 
