@@ -34,3 +34,6 @@ htmlcov/
 # documents
 documents/*
 !documents/.gitkeep
+
+# chunk inspection
+rag/tests/chunk_inspection.txt

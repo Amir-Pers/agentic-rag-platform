@@ -2,7 +2,6 @@ from pathlib import Path
 import unicodedata
 
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
 
@@ -73,15 +72,3 @@ def load_pdf(file_path: str | Path) -> list[Document]:
         standardized_documents.append(standardized_document)
 
     return standardized_documents
-
-
-def split_documents(documents):
-    """
-    Split loaded documents into smaller chunks.
-    """
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=200,
-    )
-
-    return splitter.split_documents(documents)

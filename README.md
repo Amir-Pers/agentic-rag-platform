@@ -176,12 +176,19 @@ LangChain Document
 
 Implement a practical chunking strategy and validate it against the Hotel documents.
 
-- [ ] Implement initial chunking strategy
-- [ ] Test chunk size
-- [ ] Test chunk overlap
-- [ ] Test paragraph/section boundaries where appropriate
-- [ ] Inspect generated chunks manually
-- [ ] Select and document the initial strategy
+- [x] Implement initial chunking strategy
+- [x] Test chunk size
+- [x] Test chunk overlap
+- [x] Evaluate paragraph/section boundaries on current Hotel documents
+- [x] Inspect generated chunks manually
+- [x] Select and document the initial strategy
+
+Initial strategy:
+- RecursiveCharacterTextSplitter
+- chunk_size = 1000 characters
+- chunk_overlap = 200 characters
+- Preserve existing document metadata
+- No advanced semantic/section-aware chunking for the initial baseline
 
 > Do not perform a large optimization study yet. The goal is to obtain a reliable baseline for the first working RAG.
 
@@ -192,25 +199,31 @@ Implement a practical chunking strategy and validate it against the Hotel docume
 Build the embedding and vector-storage pipeline using **BGE-M3**.
 
 ```text
-Document Chunk
+Chunked Document
+      ↓
+Embedding Service
       ↓
 BGE-M3
       ↓
 Embedding Vector
       ↓
+Vector Storage
+      ↓
 PostgreSQL + pgvector
 ```
 
 - [ ] Configure BGE-M3
-- [ ] Connect BGE-M3 through the selected runtime
+- [ ] Select and configure runtime
+- [ ] Implement embedding service
 - [ ] Generate document embeddings
-- [ ] Generate query embeddings
-- [ ] Store chunks in PostgreSQL
+- [ ] Define vector storage schema
+- [ ] Store chunks
 - [ ] Store embeddings in pgvector
 - [ ] Store required metadata
+- [ ] Configure pgvector
 - [ ] Configure vector index if required
+- [ ] Test embedding generation
 - [ ] Test vector storage
-- [ ] Test vector similarity search
 
 ---
 
@@ -221,18 +234,24 @@ Implement retrieval independently from the LLM.
 ```text
 User Question
       ↓
-BGE-M3 Query Embedding
+Query Embedding
       ↓
-Vector Search
+BGE-M3
       ↓
-Top-K Chunks
+pgvector Similarity Search
+      ↓
+Top-K Results
+      ↓
+Retrieved Context
 ```
 
+- [ ] Generate query embedding
 - [ ] Implement similarity search
 - [ ] Implement Top-K retrieval
-- [ ] Return document name
-- [ ] Return page number
 - [ ] Return chunk text
+- [ ] Return source
+- [ ] Return page number
+- [ ] Return section
 - [ ] Return similarity/distance information
 - [ ] Display retrieved chunks
 - [ ] Test relevant questions
