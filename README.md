@@ -252,18 +252,13 @@ Top-K Results
 Retrieved Context
 ```
 
-- [ ] Generate query embedding
-- [ ] Implement similarity search
-- [ ] Implement Top-K retrieval
-- [ ] Return chunk text
-- [ ] Return source
-- [ ] Return page number
-- [ ] Return section
-- [ ] Return similarity/distance information
-- [ ] Display retrieved chunks
-- [ ] Test relevant questions
-- [ ] Test similar-wording questions
-- [ ] Analyze incorrect retrievals
+- [x] Implement pgvector similarity search
+- [ ] Design the retrieval API and result structure
+- [ ] Implement query embedding 
+- [ ] Implement Top-K retrieval and result metadata
+- [ ] Test semantic retrieval with real Hotel documents
+- [ ] Analyze retrieval quality and incorrect results
+- [ ] Decide whether a pgvector index is needed
 
 ---
 
