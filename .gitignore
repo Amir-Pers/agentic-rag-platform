@@ -37,4 +37,5 @@ documents/*
 
 # Test output
 rag/tests/phase7/output/
+rag/tests/phase8/output/
 rag/tests/chunk_inspection.txt

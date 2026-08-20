@@ -283,8 +283,8 @@ Configure the answer-generation model.
 - [x] Test basic generation
 - [x] Connect Qwen3-8B to LangChain
 - [x] Verify real Qwen3-8B generation through LangChain
-- [ ] Define the initial RAG prompt
-- [ ] Test prompt + response
+- [x] Define the initial RAG prompt
+- [x] Test prompt + response
 - [ ] Document the configuration
 
 ---
