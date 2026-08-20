@@ -35,5 +35,6 @@ htmlcov/
 documents/*
 !documents/.gitkeep
 
-# chunk inspection
+# Test output
+rag/tests/phase7/output/
 rag/tests/chunk_inspection.txt
