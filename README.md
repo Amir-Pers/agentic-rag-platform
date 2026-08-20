@@ -203,27 +203,34 @@ Chunked Document
       ↓
 Embedding Service
       ↓
+Ollama
+      ↓
 BGE-M3
       ↓
-Embedding Vector
+1024-dimensional Vector
       ↓
 Vector Storage
       ↓
 PostgreSQL + pgvector
 ```
 
-- [ ] Configure BGE-M3
-- [ ] Select and configure runtime
-- [ ] Implement embedding service
-- [ ] Generate document embeddings
-- [ ] Define vector storage schema
-- [ ] Store chunks
-- [ ] Store embeddings in pgvector
-- [ ] Store required metadata
-- [ ] Configure pgvector
-- [ ] Configure vector index if required
-- [ ] Test embedding generation
-- [ ] Test vector storage
+- [x] Configure BGE-M3
+- [x] Select and configure Ollama as the embedding runtime
+- [x] Implement embedding service
+- [x] Generate document embeddings
+- [x] Validate embedding dimension (1024)
+- [x] Test embedding generation
+- [x] Configure PostgreSQL connection for the RAG layer
+- [x] Configure pgvector
+- [x] Define rag_chunks storage schema
+- [x] Store document chunks
+- [x] Store embeddings in pgvector
+- [x] Store required metadata
+- [x] Retrieve stored chunks and embeddings
+- [x] Delete test records safely
+- [x] Test vector storage
+- [x] Test complete pipeline with a real Hotel document
+
 
 ---
 

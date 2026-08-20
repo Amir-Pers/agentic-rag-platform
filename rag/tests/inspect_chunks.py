@@ -1,3 +1,8 @@
+"""
+Run with:
+
+    python -m rag.tests.inspect_chunks 
+"""
 from pathlib import Path
 
 from rag.chunking import split_documents
