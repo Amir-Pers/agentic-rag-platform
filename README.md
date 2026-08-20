@@ -253,12 +253,20 @@ Retrieved Context
 ```
 
 - [x] Implement pgvector similarity search
-- [ ] Design the retrieval API and result structure
-- [ ] Implement query embedding 
-- [ ] Implement Top-K retrieval and result metadata
-- [ ] Test semantic retrieval with real Hotel documents
-- [ ] Analyze retrieval quality and incorrect results
-- [ ] Decide whether a pgvector index is needed
+- [x] Design the retrieval API and result structure
+- [x] Implement query embedding 
+- [x] Implement Top-K retrieval and result metadata
+- [x] Test semantic retrieval with real Hotel documents
+- [x] Analyze retrieval quality 
+- [x] Decide whether a pgvector index is needed
+
+
+```text
+Current decision:
+No pgvector index for the current baseline corpus.
+Re-evaluate indexing when corpus size and retrieval latency
+justify it.
+```
 
 ---
 
@@ -271,9 +279,8 @@ Configure the answer-generation model.
 - Model: **Qwen3-8B**
 - Development runtime: **Ollama**
 
-- [ ] Install/configure Ollama
-- [ ] Download and run Qwen3-8B
-- [ ] Test basic generation
+- [x] Download and run Qwen3-8B
+- [x] Test basic generation
 - [ ] Connect Qwen3-8B to LangChain
 - [ ] Define the initial RAG prompt
 - [ ] Test prompt + response
