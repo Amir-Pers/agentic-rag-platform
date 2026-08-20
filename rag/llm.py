@@ -1,4 +1,5 @@
 import ollama
+from langchain_ollama import ChatOllama
 
 
 MODEL_NAME = "qwen3:8b"
@@ -24,3 +25,14 @@ def generate_text(prompt: str) -> str:
     )
 
     return response["response"]
+
+
+def get_llm() -> ChatOllama:
+    """
+    Create a LangChain ChatOllama instance for Qwen3-8B.
+
+    Returns:
+        Configured ChatOllama instance.
+    """
+
+    return ChatOllama(model=MODEL_NAME)
