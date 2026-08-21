@@ -285,7 +285,7 @@ Configure the answer-generation model.
 - [x] Verify real Qwen3-8B generation through LangChain
 - [x] Define the initial RAG prompt
 - [x] Test prompt + response
-- [ ] Document the configuration
+- [x] Document the configuration
 
 ---
 
@@ -300,19 +300,19 @@ BGE-M3 Query Embedding
       ↓
 Vector Search
       ↓
-Relevant Chunks
+Top-K Relevant Chunks
       ↓
-Prompt + Context
+RAG Prompt + Context
       ↓
 Qwen3-8B
       ↓
 Answer
 ```
 
-- [ ] Implement Retriever
-- [ ] Create RAG prompt
-- [ ] Pass retrieved context to the LLM
-- [ ] Generate grounded answers
+- [x] Build RAG pipeline orchestration
+- [ ] Convert retrieved chunks into RAG context
+- [ ] Pass context and question to the RAG prompt
+- [ ] Generate grounded answers with Qwen3-8B
 - [ ] Test factual questions
 - [ ] Test numerical questions
 - [ ] Test date-related questions

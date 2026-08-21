@@ -35,12 +35,12 @@ def build_rag_prompt(context: str, question: str) -> str:
     """
 
     if not context or not context.strip():
-        raise ValueError("Conrext must not be empty.")
+        raise ValueError("Context must not be empty.")
 
     if not question or not question.strip():
-        raise ValueError
+        raise ValueError("Question must not be empty.")
 
     return RAG_PROMPT_TEMPLATE.format(
         context=context,
-        question=question
+        question=question,
     )
