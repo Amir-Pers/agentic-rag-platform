@@ -310,9 +310,14 @@ Answer
 ```
 
 - [x] Build RAG pipeline orchestration
-- [ ] Convert retrieved chunks into RAG context
-- [ ] Pass context and question to the RAG prompt
+- [x] Convert retrieved chunks into RAG context
+- [x] Pass context and question to the RAG prompt
 - [ ] Generate grounded answers with Qwen3-8B
+- [x] Build document ingestion orchestration
+- [x] Reuse existing PDF loading, normalization, chunking, embedding, and storage components
+- [ ] Prepare real hotel document dataset for RAG
+- [ ] Ingest real hotel documents into the vector database
+- [ ] Test end-to-end RAG with real hotel documents
 - [ ] Test factual questions
 - [ ] Test numerical questions
 - [ ] Test date-related questions
