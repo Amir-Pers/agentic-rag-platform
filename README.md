@@ -315,8 +315,8 @@ Answer
 - [ ] Generate grounded answers with Qwen3-8B
 - [x] Build document ingestion orchestration
 - [x] Reuse existing PDF loading, normalization, chunking, embedding, and storage components
-- [ ] Prepare real hotel document dataset for RAG
-- [ ] Ingest real hotel documents into the vector database
+- [x] Prepare real hotel document dataset for RAG
+- [x] Ingest real hotel documents into the vector database
 - [ ] Test end-to-end RAG with real hotel documents
 - [ ] Test factual questions
 - [ ] Test numerical questions
