@@ -1,14 +1,43 @@
-from pathlib import Path
+import re
 import unicodedata
+from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 
 
+PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
+ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+LATIN_DIGITS = "0123456789"
+DIGIT_CHARS = f"{PERSIAN_DIGITS}{ARABIC_DIGITS}{LATIN_DIGITS}"
+
+
+_NUMBER_PATTERN = re.compile(
+    rf"(?P<time>[{DIGIT_CHARS}]+:[{DIGIT_CHARS}]+)"
+    rf"|(?P<percent>[{DIGIT_CHARS}]+)(?=[٪%])"
+    rf"|(?P<plain>[{DIGIT_CHARS}]+)"
+)
+
+
+def _reverse_matched_number(match: re.Match) -> str:
+    group_name = match.lastgroup
+    return match.group(group_name)[::-1]
+
+
+def fix_reversed_numbers(text: str) -> str:
+    """
+    Fix digit sequences whose character order was reversed during
+    PDF text extraction due to RTL/LTR bidi handling
+    (e.g. "00:41" -> "14:00", "42" -> "24", "05%" -> "50%").
+    """
+    return _NUMBER_PATTERN.sub(_reverse_matched_number, text)
+
+
 def normalize_text(text: str) -> str:
     """
     Normalize Unicode characters and common Arabic characters
-    used in Persian text.
+    used in Persian text, and fix reversed digit sequences
+    caused by PDF extraction.
     """
     text = unicodedata.normalize("NFKC", text)
 
@@ -20,7 +49,10 @@ def normalize_text(text: str) -> str:
         "ۀ": "ه",
     })
 
-    return text.translate(translation_table)
+    text = text.translate(translation_table)
+    text = fix_reversed_numbers(text)
+
+    return text
 
 
 def normalize_documents(documents: list[Document]) -> list[Document]:
