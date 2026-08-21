@@ -36,6 +36,10 @@ documents/*
 !documents/.gitkeep
 
 # Test output
+rag/tests/chunk_inspection.txt
 rag/tests/phase7/output/
 rag/tests/phase8/output/
-rag/tests/chunk_inspection.txt
+rag/tests/phase9/output/
+
+# Scrpits Output
+scripts/output
