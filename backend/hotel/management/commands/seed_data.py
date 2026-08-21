@@ -1,3 +1,8 @@
+"""
+To Run:
+    python manage.py seed_data --clear
+"""
+
 from datetime import date, timedelta
 from decimal import Decimal
 

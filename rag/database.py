@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def get_connection():
+def get_connection(register_pgvector: bool = True):
     connection = psycopg.connect(
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
@@ -17,6 +17,7 @@ def get_connection():
         port=os.environ.get("POSTGRES_PORT", "5432"),
     )
 
-    register_vector(connection)
+    if register_pgvector:
+        register_vector(connection)
 
     return connection
