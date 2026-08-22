@@ -326,30 +326,102 @@ Answer
 
 ---
 
-## Phase 10 — Sources & Unanswerable Questions
+## Phase 10 — Source-Aware RAG & Unanswerable Questions
 
-Make the RAG trustworthy before moving to Agentic behavior.
+Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 
-### Sources
+### Source Tracking
 
+- [ ] Return chunk ID from retrieval
 - [ ] Return source document
 - [ ] Return page number
-- [ ] Return relevant chunk
-- [ ] Display sources with the answer
-- [ ] Verify citation correctness
+- [ ] Return section metadata
+- [ ] Preserve relevant chunk content
+
+### Structured RAG Response
+
+- [ ] Introduce a structured RAG result
+- [ ] Separate answer from source information
+- [ ] Return source metadata with the answer
+- [ ] Keep source mapping outside the LLM where possible
+- [ ] Define and document the final RAG response schema
+
+### Citation / Source Attribution
+
+- [ ] Give retrieved chunks explicit IDs in the RAG context
+- [ ] Allow the model to return `used_chunk_ids`
+- [ ] Validate returned chunk IDs
+- [ ] Ensure cited chunks were actually retrieved
+- [ ] Map cited chunk IDs to source metadata
+- [ ] Verify basic citation correctness
 
 ### Unanswerable Questions
 
-- [ ] Test questions that exist in documents
-- [ ] Test questions that do not exist
+- [ ] Test answerable questions
+- [ ] Test questions that do not exist in the documents
 - [ ] Test unrelated questions
 - [ ] Test ambiguous questions
+- [ ] Test partially answerable questions
 - [ ] Implement "information not found" behavior
 - [ ] Verify that unsupported answers are not invented
 
+### Testing
+
+- [ ] Test structured RAG response
+- [ ] Test source metadata propagation
+- [ ] Test citation validation
+- [ ] Test answerable questions
+- [ ] Test unanswerable questions
+- [ ] Test unrelated questions
+- [ ] Test ambiguous questions
+- [ ] Test partially answerable questions
+- [ ] Run an end-to-end source-aware RAG test
+
 ---
 
-## Phase 11 — RAG Evaluation & Retrieval Optimization
+## Phase 11 — Document Structure & Metadata
+
+Improve document metadata and preserve document structure throughout the RAG pipeline.
+
+### Section Extraction
+
+- [ ] Investigate how sections/headings appear in the current PDFs
+- [ ] Define the section metadata format
+- [ ] Extract section/title information from documents
+- [ ] Propagate section metadata through chunking
+- [ ] Store section metadata in PostgreSQL
+- [ ] Preserve section metadata during retrieval
+- [ ] Verify section metadata in the final RAG response
+
+### Metadata Quality
+
+- [ ] Define the canonical chunk metadata schema
+- [ ] Ensure source metadata is consistently populated
+- [ ] Ensure page metadata is consistently populated
+- [ ] Handle documents without identifiable sections
+- [ ] Preserve `section=None` when no reliable section can be identified
+- [ ] Verify metadata consistency across the ingestion pipeline
+
+### Chunk Metadata
+
+- [ ] Evaluate adding `chunk_index`
+- [ ] Evaluate adding a stable `document_id`
+- [ ] Define the relationship between document ID and chunk ID
+- [ ] Preserve chunk ordering information
+- [ ] Verify chunk metadata after ingestion and retrieval
+
+### Testing
+
+- [ ] Test section extraction
+- [ ] Test metadata propagation
+- [ ] Test documents without sections
+- [ ] Test chunk ordering metadata
+- [ ] Test retrieval with complete metadata
+- [ ] Run an end-to-end metadata integrity test
+
+---
+
+## Phase 12 — RAG Evaluation & Retrieval Optimization
 
 Create a small evaluation set and optimize only the components that need improvement.
 
@@ -386,7 +458,7 @@ Create a small evaluation set and optimize only the components that need improve
 
 ---
 
-## Phase 12 — SQL Tool
+## Phase 13 — SQL Tool
 
 Expose the structured Hotel database as a controlled LangChain Tool.
 
@@ -412,7 +484,7 @@ PostgreSQL
 
 ---
 
-## Phase 13 — RAG Tool
+## Phase 14 — RAG Tool
 
 Expose the validated RAG pipeline as a LangChain Tool.
 
@@ -443,7 +515,7 @@ search_hotel_knowledge(question)
 
 ---
 
-## Phase 14 — Weather Tool
+## Phase 15 — Weather Tool
 
 Add real-time external information.
 
@@ -464,7 +536,7 @@ Open-Meteo API
 
 ---
 
-## Phase 15 — LangChain Agent
+## Phase 16 — LangChain Agent
 
 Combine the validated Tools.
 
@@ -494,7 +566,7 @@ Combine the validated Tools.
 
 ---
 
-## Phase 16 — Multi-Tool Agent
+## Phase 17 — Multi-Tool Agent
 
 Validate questions requiring one or multiple Tools.
 
@@ -518,7 +590,7 @@ the cancellation policy?
 
 ---
 
-## Phase 17 — Django Application Integration
+## Phase 18 — Django Application Integration
 
 Connect the validated Agentic RAG system to Django.
 
@@ -542,7 +614,7 @@ POST /api/documents/upload/
 
 ---
 
-## Phase 18 — Simple Web Interface
+## Phase 19 — Simple Web Interface
 
 Build only the UI required to demonstrate the system.
 
@@ -558,7 +630,7 @@ Build only the UI required to demonstrate the system.
 
 ---
 
-## Phase 19 — Dynamic Organization & Department
+## Phase 20 — Dynamic Organization & Department
 
 Extend the validated Hotel MVP to support independent RAGs.
 
@@ -599,7 +671,7 @@ pgvector
 
 ---
 
-## Phase 20 — Multi-Tenant RAG Isolation & Permissions
+## Phase 21 — Multi-Tenant RAG Isolation & Permissions
 
 Ensure every Organization/Department/RAG can access only its own knowledge.
 
@@ -645,7 +717,7 @@ Filtered Retriever
 
 ---
 
-## Phase 21 — Dynamic Tools & External Integrations
+## Phase 22 — Dynamic Tools & External Integrations
 
 Make Tool availability configurable per Organization/Department.
 
@@ -672,7 +744,7 @@ Organization B
 
 ---
 
-## Phase 22 — End-to-End Testing
+## Phase 23 — End-to-End Testing
 
 Run the complete system after all major components are integrated.
 
@@ -695,7 +767,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 23 — Final Documentation
+## Phase 24 — Final Documentation
 
 - [ ] Final architecture diagram
 - [ ] Database ERD
@@ -712,7 +784,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 24 — Final Demonstration
+## Phase 25 — Final Demonstration
 
 ### Basic RAG
 
