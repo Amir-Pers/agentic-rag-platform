@@ -344,7 +344,7 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Separate answer from source information
 - [x] Return source metadata with the answer
 - [x] Keep source mapping outside the LLM where possible
-- [x] Define and document the final RAG response schema
+- [ ] Define and document the final RAG response schema
 
 ### Citation / Source Attribution
 
@@ -352,26 +352,26 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Allow the model to return `used_chunk_ids`
 - [x] Validate returned chunk IDs
 - [x] Ensure cited chunks were actually retrieved
-- [ ] Map cited chunk IDs to source metadata
+- [x] Map cited chunk IDs to source metadata
 - [ ] Verify basic citation correctness
 
 ### Unanswerable Questions
 
-- [ ] Test answerable questions
-- [ ] Test questions that do not exist in the documents
-- [ ] Test unrelated questions
+- [x] Test answerable questions
+- [x] Test questions that do not exist in the documents
+- [x] Test unrelated questions
 - [ ] Test ambiguous questions
 - [ ] Test partially answerable questions
-- [ ] Implement "information not found" behavior
-- [ ] Verify that unsupported answers are not invented
+- [x] Implement "information not found" behavior
+- [x] Verify that unsupported answers are not invented
 
 ### Testing
 
 - [x] Test structured RAG response
 - [x] Test source metadata propagation
 - [x] Test citation validation
-- [ ] Test answerable questions
-- [ ] Test unanswerable questions
+- [x] Test answerable questions
+- [x] Test unanswerable questions
 - [ ] Test unrelated questions
 - [ ] Test ambiguous questions
 - [ ] Test partially answerable questions

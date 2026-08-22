@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field, StrictInt
 
 class RAGLLMResponse(BaseModel):
     """
-    Structured response returned by the RAG LLM.
+    Structured response returned directly by the RAG LLM.
     """
 
     answer: str = Field(
@@ -19,3 +19,25 @@ class RAGLLMResponse(BaseModel):
             "the answer."
         )
     )
+
+
+class RAGSource(BaseModel):
+    """
+    Source metadata associated with a retrieved RAG chunk.
+    """
+
+    chunk_id: StrictInt
+    source: str
+    page: StrictInt
+    section: str | None
+    content: str
+
+
+class RAGResponse(BaseModel):
+    """
+    Final application-level response returned by the RAG pipeline.
+    """
+
+    answer: str
+
+    sources: list[RAGSource]

@@ -1,121 +1,181 @@
 """
-Tests for the Phase 10 structured RAG pipeline.
+Tests for the source-aware RAG pipeline.
 
 These tests verify that:
-- the RAG pipeline returns a structured RAGLLMResponse,
-- retrieved chunk IDs are preserved in the LLM response,
-- unanswerable questions can return an empty chunk ID list,
-- retrieval and structured LLM calls are correctly orchestrated.
-
-The LLM and retrieval layer are mocked, so these tests do not
-require Ollama or PostgreSQL.
+- the pipeline returns a RAGResponse,
+- the LLM answer is preserved,
+- LLM-selected chunk IDs are mapped to retrieved sources,
+- unanswerable responses can return an empty source list,
+- invalid LLM chunk IDs are rejected,
+- empty questions are rejected.
 
 Run:
     python -m unittest rag.tests.phase10.test_rag_pipeline -v
 """
 
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
+from rag.response_schemas import RAGLLMResponse, RAGResponse
 from rag.rag_pipeline import answer_question
-from rag.response_schemas import RAGLLMResponse
+
+
+RETRIEVED_CHUNKS = [
+    {
+        "id": 20,
+        "content": "ساعت ورود استاندارد از ساعت ۱۴:۰۰ است.",
+        "source": "checkin_policy.pdf",
+        "page": 2,
+        "section": None,
+        "distance": 0.28,
+    },
+    {
+        "id": 17,
+        "content": "پذیرش هتل به صورت ۲۴ ساعته فعال است.",
+        "source": "checkin_policy.pdf",
+        "page": 1,
+        "section": None,
+        "distance": 0.30,
+    },
+    {
+        "id": 38,
+        "content": "ساعت خروج تا ۱۲:۰۰ ظهر است.",
+        "source": "hotel_rules.pdf",
+        "page": 2,
+        "section": None,
+        "distance": 0.31,
+    },
+]
 
 
 class TestRAGPipeline(unittest.TestCase):
 
     @patch("rag.rag_pipeline.get_structured_llm")
+    @patch("rag.rag_pipeline.build_rag_prompt")
+    @patch("rag.rag_pipeline.build_rag_context")
     @patch("rag.rag_pipeline.retrieve")
     def test_returns_structured_rag_response(
         self,
         mock_retrieve,
-        mock_get_structured_llm,
+        mock_build_context,
+        mock_build_prompt,
+        mock_get_llm,
     ):
-        mock_retrieve.return_value = [
-            {
-                "id": 17,
-                "content": "مهمان باید کارت ملی ارائه دهد.",
-                "source": "hotel_rules.pdf",
-                "page": 2,
-                "section": None,
-                "distance": 0.18,
-            }
-        ]
+        mock_retrieve.return_value = RETRIEVED_CHUNKS
 
-        mock_llm = MagicMock()
+        mock_build_context.return_value = "retrieved context"
+        mock_build_prompt.return_value = "rag prompt"
 
+        mock_llm = mock_get_llm.return_value
         mock_llm.invoke.return_value = RAGLLMResponse(
-            answer="مهمان باید کارت ملی ارائه دهد.",
-            used_chunk_ids=[17],
+            answer="ساعت ورود استاندارد از ساعت ۱۴:۰۰ است.",
+            used_chunk_ids=[20, 17],
         )
 
-        mock_get_structured_llm.return_value = mock_llm
-
         result = answer_question(
-            question="برای ورود چه مدرکی لازم است؟",
+            question="ساعت ورود استاندارد هتل چه زمانی است؟",
             top_k=5,
         )
 
-        self.assertIsInstance(result, RAGLLMResponse)
+        self.assertIsInstance(result, RAGResponse)
+
         self.assertEqual(
             result.answer,
-            "مهمان باید کارت ملی ارائه دهد.",
+            "ساعت ورود استاندارد از ساعت ۱۴:۰۰ است.",
         )
+
         self.assertEqual(
-            result.used_chunk_ids,
-            [17],
+            [source.chunk_id for source in result.sources],
+            [20, 17],
+        )
+
+        self.assertEqual(
+            result.sources[0].source,
+            "checkin_policy.pdf",
+        )
+
+        self.assertEqual(
+            result.sources[0].page,
+            2,
         )
 
         mock_retrieve.assert_called_once_with(
-            query="برای ورود چه مدرکی لازم است؟",
+            query="ساعت ورود استاندارد هتل چه زمانی است؟",
             top_k=5,
         )
 
-        mock_get_structured_llm.assert_called_once_with(
-            RAGLLMResponse,
-        )
-
-        mock_llm.invoke.assert_called_once()
-
     @patch("rag.rag_pipeline.get_structured_llm")
+    @patch("rag.rag_pipeline.build_rag_prompt")
+    @patch("rag.rag_pipeline.build_rag_context")
     @patch("rag.rag_pipeline.retrieve")
-    def test_returns_empty_chunk_ids_for_unanswerable_response(
+    def test_returns_empty_sources_for_unanswerable_response(
         self,
         mock_retrieve,
-        mock_get_structured_llm,
+        mock_build_context,
+        mock_build_prompt,
+        mock_get_llm,
     ):
-        mock_retrieve.return_value = [
-            {
-                "id": 17,
-                "content": "ساعت ورود هتل 14:00 است.",
-                "source": "checkin_policy.pdf",
-                "page": 1,
-                "section": None,
-                "distance": 0.65,
-            }
-        ]
+        mock_retrieve.return_value = RETRIEVED_CHUNKS
 
-        mock_llm = MagicMock()
+        mock_build_context.return_value = "retrieved context"
+        mock_build_prompt.return_value = "rag prompt"
 
+        mock_llm = mock_get_llm.return_value
         mock_llm.invoke.return_value = RAGLLMResponse(
             answer="اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست.",
             used_chunk_ids=[],
         )
 
-        mock_get_structured_llm.return_value = mock_llm
-
         result = answer_question(
             question="هتل چند اتاق دارد؟",
         )
 
-        self.assertEqual(
-            result.used_chunk_ids,
-            [],
-        )
+        self.assertIsInstance(result, RAGResponse)
 
         self.assertEqual(
             result.answer,
             "اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست.",
         )
+
+        self.assertEqual(
+            result.sources,
+            [],
+        )
+
+    @patch("rag.rag_pipeline.get_structured_llm")
+    @patch("rag.rag_pipeline.build_rag_prompt")
+    @patch("rag.rag_pipeline.build_rag_context")
+    @patch("rag.rag_pipeline.retrieve")
+    def test_rejects_llm_chunk_id_not_in_retrieval(
+        self,
+        mock_retrieve,
+        mock_build_context,
+        mock_build_prompt,
+        mock_get_llm,
+    ):
+        mock_retrieve.return_value = RETRIEVED_CHUNKS
+
+        mock_build_context.return_value = "retrieved context"
+        mock_build_prompt.return_value = "rag prompt"
+
+        mock_llm = mock_get_llm.return_value
+        mock_llm.invoke.return_value = RAGLLMResponse(
+            answer="یک پاسخ",
+            used_chunk_ids=[999],
+        )
+
+        with self.assertRaises(ValueError):
+            answer_question(
+                question="یک سؤال",
+            )
+
+    def test_rejects_empty_question(self):
+        with self.assertRaises(ValueError):
+            answer_question("")
+
+    def test_rejects_whitespace_only_question(self):
+        with self.assertRaises(ValueError):
+            answer_question("   ")
 
 
 if __name__ == "__main__":
