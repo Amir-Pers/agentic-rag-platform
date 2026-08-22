@@ -360,8 +360,8 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Test answerable questions
 - [x] Test questions that do not exist in the documents
 - [x] Test unrelated questions
-- [ ] Test ambiguous questions
-- [ ] Test partially answerable questions
+- [x] Test ambiguous questions
+- [x] Test partially answerable questions
 - [x] Implement "information not found" behavior
 - [x] Verify that unsupported answers are not invented
 
@@ -372,10 +372,10 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Test citation validation
 - [x] Test answerable questions
 - [x] Test unanswerable questions
-- [ ] Test unrelated questions
-- [ ] Test ambiguous questions
-- [ ] Test partially answerable questions
-- [ ] Run an end-to-end source-aware RAG test
+- [x] Test unrelated questions
+- [x] Test ambiguous questions
+- [x] Test partially answerable questions
+- [x] Run an end-to-end source-aware RAG test
 
 ---
 
