@@ -36,3 +36,14 @@ def get_llm() -> ChatOllama:
     """
 
     return ChatOllama(model=MODEL_NAME)
+
+
+def get_structured_llm(schema):
+    """
+    Create a LangChain ChatOllama instance configured
+    to return structured output according to the given schema.
+    """
+
+    llm = get_llm()
+
+    return llm.with_structured_output(schema)

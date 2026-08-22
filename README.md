@@ -332,26 +332,26 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 
 ### Source Tracking
 
-- [ ] Return chunk ID from retrieval
-- [ ] Return source document
-- [ ] Return page number
-- [ ] Return section metadata
-- [ ] Preserve relevant chunk content
+- [x] Return chunk ID from retrieval
+- [x] Return source document
+- [x] Return page number
+- [x] Return section metadata
+- [x] Preserve relevant chunk content
 
 ### Structured RAG Response
 
-- [ ] Introduce a structured RAG result
-- [ ] Separate answer from source information
-- [ ] Return source metadata with the answer
-- [ ] Keep source mapping outside the LLM where possible
-- [ ] Define and document the final RAG response schema
+- [x] Introduce a structured RAG result
+- [x] Separate answer from source information
+- [x] Return source metadata with the answer
+- [x] Keep source mapping outside the LLM where possible
+- [x] Define and document the final RAG response schema
 
 ### Citation / Source Attribution
 
-- [ ] Give retrieved chunks explicit IDs in the RAG context
-- [ ] Allow the model to return `used_chunk_ids`
-- [ ] Validate returned chunk IDs
-- [ ] Ensure cited chunks were actually retrieved
+- [x] Give retrieved chunks explicit IDs in the RAG context
+- [x] Allow the model to return `used_chunk_ids`
+- [x] Validate returned chunk IDs
+- [x] Ensure cited chunks were actually retrieved
 - [ ] Map cited chunk IDs to source metadata
 - [ ] Verify basic citation correctness
 
@@ -367,9 +367,9 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 
 ### Testing
 
-- [ ] Test structured RAG response
-- [ ] Test source metadata propagation
-- [ ] Test citation validation
+- [x] Test structured RAG response
+- [x] Test source metadata propagation
+- [x] Test citation validation
 - [ ] Test answerable questions
 - [ ] Test unanswerable questions
 - [ ] Test unrelated questions

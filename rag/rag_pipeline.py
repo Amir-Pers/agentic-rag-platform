@@ -1,31 +1,13 @@
-from rag.llm import get_llm
-from rag.prompts import build_rag_prompt
+from rag.llm import get_structured_llm
+from rag.prompts import build_rag_prompt, build_rag_context
 from rag.retrieval import retrieve
+from rag.response_schemas import RAGLLMResponse
 
 
-def answer_question(question: str, top_k: int = 5) -> str:
+def answer_question(question: str, top_k: int = 5) -> RAGLLMResponse:
     """
-    Retrieve relevant context and generate an answer with Qwen3-8B.
-
-    Pipeline:
-
-        Question
-            ↓
-        Retrieval
-            ↓
-        Context
-            ↓
-        RAG Prompt
-            ↓
-        Qwen3-8B
-            ↓
-        Answer
-
-    Raises:
-        ValueError: If the question is empty or whitespace-only.
-
-    Returns:
-        The generated answer as a string.
+    Retrieve relevant context and generate a structured answer
+    with Qwen3-8B.
     """
 
     if not question or not question.strip():
@@ -36,18 +18,15 @@ def answer_question(question: str, top_k: int = 5) -> str:
         top_k=top_k,
     )
 
-    context = "\n\n".join(
-        result["content"]
-        for result in results
-    )
+    context = build_rag_context(results)
 
     prompt = build_rag_prompt(
         context=context,
         question=question,
     )
 
-    llm = get_llm()
+    llm = get_structured_llm(RAGLLMResponse)
 
     response = llm.invoke(prompt)
 
-    return response.content
+    return response

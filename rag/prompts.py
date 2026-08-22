@@ -5,14 +5,23 @@ Answer the user's question using only the information provided
 in the context.
 
 You may perform simple, direct logical reasoning over the facts
-stated in the context (e.g., comparing a given time against a
-stated time range, or combining two facts explicitly present in
-the context). Do not introduce any external knowledge or facts
-that are not stated in the context.
+stated in the context.
+
+Do not introduce any external knowledge or facts that are not
+stated in the context.
+
+For each retrieved chunk, a unique CHUNK_ID is provided.
+
+The `used_chunk_ids` field must contain only the IDs of chunks
+from the provided context that were actually used to formulate
+the answer.
 
 If the answer genuinely cannot be derived from the context even
-with such reasoning, say:
+with simple reasoning, say:
 "اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست."
+
+For an unanswerable question, return an empty list for
+`used_chunk_ids`.
 
 Keep the answer concise and directly related to the question.
 
@@ -23,9 +32,31 @@ CONTEXT:
 QUESTION:
 
 {question}
-
-ANSWER:
 """
+
+
+def build_rag_context(results: list[dict]) -> str:
+    """
+    Build source-aware context from retrieved chunks.
+    """
+
+    if not results:
+        raise ValueError("Results must not be empty.")
+
+    chunks = []
+
+    for result in results:
+        chunks.append(
+            f"""[CHUNK_ID: {result["id"]}]
+Source: {result["source"]}
+Page: {result["page"]}
+Section: {result["section"]}
+
+{result["content"]}"""
+        )
+
+    return "\n\n".join(chunks)
+
 
 
 def build_rag_prompt(context: str, question: str) -> str:
