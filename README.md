@@ -353,7 +353,7 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Validate returned chunk IDs
 - [x] Ensure cited chunks were actually retrieved
 - [x] Map cited chunk IDs to source metadata
-- [ ] Verify basic citation correctness
+- [x] Verify basic citation correctness
 
 ### Unanswerable Questions
 
