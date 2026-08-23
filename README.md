@@ -344,7 +344,7 @@ Make RAG answers traceable, source-aware, and resistant to unsupported answers.
 - [x] Separate answer from source information
 - [x] Return source metadata with the answer
 - [x] Keep source mapping outside the LLM where possible
-- [ ] Define and document the final RAG response schema
+- [x] Define and document the final RAG response schema
 
 ### Citation / Source Attribution
 
