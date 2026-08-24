@@ -1,49 +1,94 @@
-import ollama
+from typing import TypeVar
+
 from langchain_ollama import ChatOllama
 
 
 MODEL_NAME = "qwen3:8b"
 
+SchemaT = TypeVar("SchemaT")
 
-def generate_text(prompt: str) -> str:
-    """
-    Generate text using the Qwen3-8B model through Ollama.
-
-    Raises:
-        ValueError: If the prompt is empty or contains only whitespace.
-
-    Returns:
-        Generated text as a string.
-    """
-
-    if not prompt or not prompt.strip():
-        raise ValueError
-
-    response = ollama.generate(
-        model=MODEL_NAME,
-        prompt=prompt,
-    )
-
-    return response["response"]
+_llm: ChatOllama | None = None
+_structured_llm_cache: dict[type, object] = {}
 
 
 def get_llm() -> ChatOllama:
     """
-    Create a LangChain ChatOllama instance for Qwen3-8B.
+    Return the shared ChatOllama instance for Qwen3-8B.
 
-    Returns:
-        Configured ChatOllama instance.
+    The instance is created lazily on the first call and reused
+    for subsequent calls.
     """
 
-    return ChatOllama(model=MODEL_NAME)
+    global _llm
+
+    if _llm is None:
+        _llm = ChatOllama(model=MODEL_NAME)
+
+    return _llm
 
 
-def get_structured_llm(schema):
+def get_structured_llm(schema: type[SchemaT]):
     """
-    Create a LangChain ChatOllama instance configured
-    to return structured output according to the given schema.
+    Return a cached structured-output LLM for the given schema.
+
+    A separate structured-output wrapper is cached for each schema.
     """
 
-    llm = get_llm()
+    if schema not in _structured_llm_cache:
+        _structured_llm_cache[schema] = get_llm().with_structured_output(
+            schema
+        )
 
-    return llm.with_structured_output(schema)
+    return _structured_llm_cache[schema]
+
+
+def close_llm() -> None:
+    """
+    Close the synchronous HTTP client used by ChatOllama.
+
+    This function is intended for synchronous application/test code.
+
+    The async client is intentionally not closed here because closing
+    it requires awaiting its async close() method.
+    """
+
+    global _llm
+
+    if _llm is None:
+        _structured_llm_cache.clear()
+        return
+
+    client = getattr(_llm, "_client", None)
+
+    if client is not None:
+        client.close()
+
+    _structured_llm_cache.clear()
+    _llm = None
+
+
+async def aclose_llm() -> None:
+    """
+    Close both synchronous and asynchronous HTTP clients used by
+    ChatOllama.
+
+    This function is intended for asynchronous application code.
+    """
+
+    global _llm
+
+    if _llm is None:
+        _structured_llm_cache.clear()
+        return
+
+    client = getattr(_llm, "_client", None)
+    async_client = getattr(_llm, "_async_client", None)
+
+    if client is not None:
+        client.close()
+
+    if async_client is not None:
+        await async_client.close()
+
+    _structured_llm_cache.clear()
+    _llm = None
