@@ -385,22 +385,22 @@ Improve document metadata and preserve document structure throughout the RAG pip
 
 ### Section Extraction
 
-- [ ] Investigate how sections/headings appear in the current PDFs
-- [ ] Define the section metadata format
-- [ ] Extract section/title information from documents
-- [ ] Propagate section metadata through chunking
-- [ ] Store section metadata in PostgreSQL
+- [x] Investigate how sections/headings appear in the current PDFs
+- [x] Define the section metadata format
+- [x] Extract section/title information from documents
+- [x] Propagate section metadata through chunking
+- [x] Store section metadata in PostgreSQL
 - [ ] Preserve section metadata during retrieval
 - [ ] Verify section metadata in the final RAG response
 
 ### Metadata Quality
 
 - [ ] Define the canonical chunk metadata schema
-- [ ] Ensure source metadata is consistently populated
-- [ ] Ensure page metadata is consistently populated
-- [ ] Handle documents without identifiable sections
-- [ ] Preserve `section=None` when no reliable section can be identified
-- [ ] Verify metadata consistency across the ingestion pipeline
+- [x] Ensure source metadata is consistently populated
+- [x] Ensure page metadata is consistently populated
+- [x] Handle documents without identifiable sections
+- [x] Preserve `section=None` when no reliable section can be identified
+- [x] Verify metadata consistency across the ingestion pipeline
 
 ### Chunk Metadata
 
@@ -412,12 +412,42 @@ Improve document metadata and preserve document structure throughout the RAG pip
 
 ### Testing
 
-- [ ] Test section extraction
-- [ ] Test metadata propagation
-- [ ] Test documents without sections
+- [x] Test section extraction
+- [x] Test metadata propagation
+- [x] Test documents without sections
 - [ ] Test chunk ordering metadata
 - [ ] Test retrieval with complete metadata
 - [ ] Run an end-to-end metadata integrity test
+
+
+```text
+PDF
+ │
+ ▼
+load_pdf()
+ │
+ │  normalization
+ ▼
+page Documents
+ │
+ ▼
+extract_sections()
+ │
+ ▼
+section Documents
+ │
+ ▼
+split_documents()
+ │
+ ▼
+chunks
+ │
+ ▼
+embedding
+ │
+ ▼
+vector store
+```
 
 ---
 

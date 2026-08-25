@@ -123,20 +123,46 @@ def _is_rtl_context(text: str, start: int, end: int) -> bool:
     year is still a corrupted Persian-glyph number even though
     "Policy" is English).
 
-    Only when the run is made of plain ASCII digits (0-9) — which are
-    ambiguous, since they're used both by legitimate Latin identifiers
-    like "Qwen3-8B"/"Phase 11" and, potentially, by numbers embedded
-    in RTL text using Latin digits — do we fall back to checking the
-    nearest neighbouring letter to decide.
+    For plain ASCII digits (0-9), which are ambiguous, two checks
+    apply before falling back to neighbour context:
+
+    - If the run is glued directly (zero gap, no space/punctuation)
+      onto a Persian/Arabic letter, it is treated as an identifier or
+      code (e.g. "تلفن رزرواسیون98-31-...", a phone number field with
+      no space before the digits) and NOT reversed. Genuinely
+      corrupted numbers in flowing Persian prose are always separated
+      from neighbouring words by a space (e.g. "۴۸ ساعت"); a number
+      glued straight onto a label never went through the RTL-prose
+      bidi bug in the first place.
+    - Otherwise, the nearest actual (non-glued) letter neighbour is
+      checked as before.
     """
     run_text = text[start:end]
 
     if any(char in PERSIAN_DIGITS + ARABIC_DIGITS for char in run_text):
         return True
 
-    # From here on, the run is purely ASCII digits: use neighbour
-    # context to disambiguate Latin identifiers/numbers from digits
-    # embedded in an RTL sentence.
+    before_char = text[start - 1] if start > 0 else None
+    after_char = text[end] if end < len(text) else None
+
+    before_glued_to_rtl_letter = (
+        before_char is not None
+        and before_char not in _NEUTRAL_CHARS
+        and _RTL_LETTER_RE.match(before_char)
+    )
+    after_glued_to_rtl_letter = (
+        after_char is not None
+        and after_char not in _NEUTRAL_CHARS
+        and _RTL_LETTER_RE.match(after_char)
+    )
+
+    if before_glued_to_rtl_letter or after_glued_to_rtl_letter:
+        return False
+
+    # From here on, the run is purely ASCII digits with a genuine
+    # separator on both sides: use the nearest actual neighbour to
+    # disambiguate Latin identifiers/numbers from digits embedded in
+    # an RTL sentence.
     before = _nearest_real_char(text, start - 1, -1)
     after = _nearest_real_char(text, end, 1)
 

@@ -4,17 +4,18 @@ from langchain_core.documents import Document
 
 from rag.chunking import split_documents
 from rag.embedding import embed_text
-from rag.ingestion import load_pdf, normalize_documents
+from rag.ingestion import load_pdf
+from rag.section_extraction import extract_sections
 from rag.vector_store import store_document
 
 
 def ingest_documents(documents: list[Document]) -> list[int]:
     """
-    Normalize, chunk, embed, and store documents.
+    Extract sections, chunk, embed, and store documents.
 
-    Args:
-        documents: LangChain documents to ingest.
-
+   Args:
+        documents: LangChain documents returned by the ingestion layer.
+        
     Returns:
         Database IDs of stored chunks.
     """
@@ -22,8 +23,8 @@ def ingest_documents(documents: list[Document]) -> list[int]:
     if not documents:
         raise ValueError("Documents cannot be empty")
 
-    normalized_documents = normalize_documents(documents)
-    chunks = split_documents(normalized_documents)
+    sectioned_documents = extract_sections(documents)
+    chunks = split_documents(sectioned_documents)
 
     stored_ids = []
 
