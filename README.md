@@ -390,35 +390,27 @@ Improve document metadata and preserve document structure throughout the RAG pip
 - [x] Extract section/title information from documents
 - [x] Propagate section metadata through chunking
 - [x] Store section metadata in PostgreSQL
-- [ ] Preserve section metadata during retrieval
-- [ ] Verify section metadata in the final RAG response
+- [x] Preserve section metadata during retrieval
+- [x] Verify section metadata in the final RAG response
 
 ### Metadata Quality
 
-- [ ] Define the canonical chunk metadata schema
+- [x] Define the canonical metadata currently required by the pipeline
 - [x] Ensure source metadata is consistently populated
 - [x] Ensure page metadata is consistently populated
 - [x] Handle documents without identifiable sections
 - [x] Preserve `section=None` when no reliable section can be identified
 - [x] Verify metadata consistency across the ingestion pipeline
 
-### Chunk Metadata
-
-- [ ] Evaluate adding `chunk_index`
-- [ ] Evaluate adding a stable `document_id`
-- [ ] Define the relationship between document ID and chunk ID
-- [ ] Preserve chunk ordering information
-- [ ] Verify chunk metadata after ingestion and retrieval
-
 ### Testing
 
 - [x] Test section extraction
 - [x] Test metadata propagation
 - [x] Test documents without sections
-- [ ] Test chunk ordering metadata
-- [ ] Test retrieval with complete metadata
-- [ ] Run an end-to-end metadata integrity test
+- [x] Test retrieval with complete metadata
+- [x] Run an end-to-end metadata integrity test
 
+### Architecture
 
 ```text
 PDF
@@ -426,7 +418,7 @@ PDF
  ▼
 load_pdf()
  │
- │  normalization
+ │ normalization
  ▼
 page Documents
  │
@@ -440,55 +432,94 @@ section Documents
 split_documents()
  │
  ▼
-chunks
+chunks + metadata
  │
  ▼
 embedding
  │
  ▼
-vector store
+PostgreSQL / pgvector
 ```
 
 ---
 
-## Phase 12 — RAG Evaluation & Retrieval Optimization
+## Phase 12 — Document Identity & Retrieval Architecture
 
-Create a small evaluation set and optimize only the components that need improvement.
+Introduce stable document/chunk identity and implement the final retrieval architecture for the MVP.
 
-### Evaluation Dataset
+### Document & Chunk Identity
 
-- [ ] Create 30–50 representative questions
-- [ ] Include factual questions
-- [ ] Include numerical/date questions
-- [ ] Include multi-piece questions
-- [ ] Include similar-wording questions
-- [ ] Include unanswerable questions
-- [ ] Define expected answers
-- [ ] Define expected sources
+* [ ] Implement stable `document_id` and `chunk_index` throughout the ingestion pipeline
+* [ ] Define and enforce the relationship between documents, chunks, and database IDs
+* [ ] Preserve document/chunk identity and ordering through storage and retrieval
+* [ ] Test document identity, chunk ordering, and metadata integrity
 
-### Baseline Metrics
+### Retrieval
 
-- [ ] Retrieval accuracy
-- [ ] Answer accuracy
-- [ ] Citation accuracy
-- [ ] Hallucination rate
-- [ ] Response latency
+* [ ] Implement BM25 keyword search alongside the existing semantic search
+* [ ] Implement hybrid search and candidate-pool generation
+* [ ] Add an optional reranking stage and produce the final Top-K
+* [ ] Preserve complete chunk metadata throughout the retrieval pipeline
+* [ ] Test semantic, BM25, hybrid, and reranked retrieval
 
-### Optimization
+### Final Retrieval Architecture
 
-- [ ] Test different Top-K values
-- [ ] Revisit chunk size/overlap if retrieval is weak
-- [ ] Evaluate vector search baseline
-- [ ] Add hybrid search only if the baseline needs it
-- [ ] Add reranking only if retrieval quality justifies it
-- [ ] Select and document the final retrieval configuration
-- [ ] Record evaluation results
+```text
+User Query
+    │
+    ├───────────────┐
+    ▼               ▼
+Semantic Search    BM25
+    │               │
+    └───────┬───────┘
+            ▼
+      Hybrid Search
+            │
+            ▼
+      Candidate Pool
+            │
+            ▼
+        Reranker
+       (Optional)
+            │
+            ▼
+         Final Top-K
+```
 
-> **BGE-M3 is already selected.** Do not add a generic "compare embedding models" task unless there is a concrete reason to challenge this decision.
+**Phase 12 outcome:** stable document/chunk identity + complete retrieval stack.
 
 ---
 
-## Phase 13 — SQL Tool
+# Phase 13 — RAG Evaluation & MVP Validation
+
+Evaluate the complete RAG pipeline and select the final MVP configuration.
+
+### Evaluation Dataset
+
+* [ ] Create a representative evaluation dataset of 30–50 questions covering factual, numerical, multi-piece, section-specific, similar-wording, and unanswerable questions
+* [ ] Define expected answers and expected source/section metadata
+
+### Evaluation
+
+* [ ] Evaluate semantic, BM25, hybrid, and hybrid + reranker retrieval
+* [ ] Measure retrieval accuracy, answer accuracy, citation accuracy, and hallucination rate
+* [ ] Measure end-to-end response latency
+
+### Optimization
+
+* [ ] Tune Top-K, chunk size/overlap, hybrid search, and reranking parameters where necessary
+* [ ] Select and document the final MVP retrieval configuration
+
+### Final Validation
+
+* [ ] Run end-to-end MVP tests from retrieval through Qwen3-8B answer and sources
+* [ ] Document the final RAG architecture and configuration
+
+> **BGE-M3 is already selected.** No generic embedding-model comparison is needed unless we later find evidence that it is a problem.
+
+---
+
+## Phase 14 — SQL Tool
 
 Expose the structured Hotel database as a controlled LangChain Tool.
 
@@ -514,7 +545,7 @@ PostgreSQL
 
 ---
 
-## Phase 14 — RAG Tool
+## Phase 15 — RAG Tool
 
 Expose the validated RAG pipeline as a LangChain Tool.
 
@@ -545,7 +576,7 @@ search_hotel_knowledge(question)
 
 ---
 
-## Phase 15 — Weather Tool
+## Phase 16 — Weather Tool
 
 Add real-time external information.
 
@@ -566,7 +597,7 @@ Open-Meteo API
 
 ---
 
-## Phase 16 — LangChain Agent
+## Phase 17 — LangChain Agent
 
 Combine the validated Tools.
 
@@ -596,7 +627,7 @@ Combine the validated Tools.
 
 ---
 
-## Phase 17 — Multi-Tool Agent
+## Phase 18 — Multi-Tool Agent
 
 Validate questions requiring one or multiple Tools.
 
@@ -620,7 +651,7 @@ the cancellation policy?
 
 ---
 
-## Phase 18 — Django Application Integration
+## Phase 19 — Django Application Integration
 
 Connect the validated Agentic RAG system to Django.
 
@@ -644,7 +675,7 @@ POST /api/documents/upload/
 
 ---
 
-## Phase 19 — Simple Web Interface
+## Phase 20 — Simple Web Interface
 
 Build only the UI required to demonstrate the system.
 
@@ -660,7 +691,7 @@ Build only the UI required to demonstrate the system.
 
 ---
 
-## Phase 20 — Dynamic Organization & Department
+## Phase 21 — Dynamic Organization & Department
 
 Extend the validated Hotel MVP to support independent RAGs.
 
@@ -701,7 +732,7 @@ pgvector
 
 ---
 
-## Phase 21 — Multi-Tenant RAG Isolation & Permissions
+## Phase 22 — Multi-Tenant RAG Isolation & Permissions
 
 Ensure every Organization/Department/RAG can access only its own knowledge.
 
@@ -747,7 +778,7 @@ Filtered Retriever
 
 ---
 
-## Phase 22 — Dynamic Tools & External Integrations
+## Phase 23 — Dynamic Tools & External Integrations
 
 Make Tool availability configurable per Organization/Department.
 
@@ -774,7 +805,7 @@ Organization B
 
 ---
 
-## Phase 23 — End-to-End Testing
+## Phase 24 — End-to-End Testing
 
 Run the complete system after all major components are integrated.
 
@@ -797,7 +828,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 24 — Final Documentation
+## Phase 25 — Final Documentation
 
 - [ ] Final architecture diagram
 - [ ] Database ERD
@@ -814,7 +845,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 25 — Final Demonstration
+## Phase 26 — Final Demonstration
 
 ### Basic RAG
 
