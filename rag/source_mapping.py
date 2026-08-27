@@ -49,6 +49,8 @@ def build_sources(
         sources.append(
             RAGSource(
                 chunk_id=chunk["id"],
+                document_id=chunk["document_id"],
+                chunk_index=chunk["chunk_index"],
                 source=chunk["source"],
                 page=chunk["page"],
                 section=chunk["section"],

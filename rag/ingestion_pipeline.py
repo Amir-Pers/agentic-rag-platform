@@ -1,57 +1,129 @@
+"""
+PDF ingestion pipeline.
+
+This module coordinates document registration, PDF loading,
+section extraction, chunking, embedding, and vector storage.
+"""
+
 from pathlib import Path
 
 from langchain_core.documents import Document
 
 from rag.chunking import split_documents
+from rag.document_store import get_or_create_document
 from rag.embedding import embed_text
 from rag.ingestion import load_pdf
 from rag.section_extraction import extract_sections
-from rag.vector_store import store_document
+from rag.vector_store import store_document, get_chunks_by_document_id
 
 
 def ingest_documents(documents: list[Document]) -> list[int]:
     """
-    Extract sections, chunk, embed, and store documents.
+    Extract sections, split documents into chunks, generate embeddings,
+    and store the chunks in PostgreSQL.
 
-   Args:
-        documents: LangChain documents returned by the ingestion layer.
-        
+    Args:
+        documents: Page or section-level LangChain Documents.
+            Each document must contain a valid ``document_id`` in
+            its metadata.
+
     Returns:
-        Database IDs of stored chunks.
+        Database IDs of the stored chunks.
+
+    Raises:
+        ValueError: If documents are empty or a document is missing
+            a valid document_id.
     """
 
     if not documents:
-        raise ValueError("Documents cannot be empty")
+        raise ValueError("Documents cannot be empty.")
+
+    for document in documents:
+        document_id = document.metadata.get("document_id")
+
+        if not isinstance(document_id, int) or document_id <= 0:
+            raise ValueError(
+                "Each document must contain a valid document_id."
+            )
 
     sectioned_documents = extract_sections(documents)
+
     chunks = split_documents(sectioned_documents)
 
     stored_ids = []
 
-    for chunk in chunks:
-        embedding = embed_text(chunk.page_content)
-
-        document_id = store_document(
-            document=chunk,
-            embedding=embedding,
+    for chunk_index, chunk in enumerate(chunks):
+        embedding = embed_text(
+            chunk.page_content
         )
 
-        stored_ids.append(document_id)
+        chunk_id = store_document(
+            document=chunk,
+            embedding=embedding,
+            chunk_index=chunk_index,
+        )
+
+        stored_ids.append(chunk_id)
 
     return stored_ids
 
 
 def ingest_pdf(file_path: str | Path) -> list[int]:
     """
-    Load a PDF and ingest all of its chunks into the vector store.
+    Register a PDF document and ingest its chunks if necessary.
+
+    The document is registered using SHA-256 based deduplication.
+    If the document already has stored chunks, the existing chunk
+    IDs are returned and the PDF is not processed again.
+
+    Workflow:
+
+        PDF
+         ↓
+        get_or_create_document()
+         ↓
+        document_id
+         ↓
+        existing chunks?
+         ├── YES → return existing chunk IDs
+         │
+         └── NO
+              ↓
+          load_pdf(file_path, document_id)
+              ↓
+          section extraction
+              ↓
+          chunking
+              ↓
+          chunk_index
+              ↓
+          embedding
+              ↓
+          rag_chunks
 
     Args:
         file_path: Path to the PDF file.
 
     Returns:
-        Database IDs of stored chunks.
+        Database IDs of the document chunks.
     """
 
-    documents = load_pdf(file_path)
+    file_path = Path(file_path)
+
+    document_id = get_or_create_document(
+        file_path
+    )
+
+    existing_chunks = get_chunks_by_document_id(
+        document_id
+    )
+
+    if existing_chunks:
+        return [
+            chunk["id"]
+            for chunk in existing_chunks
+        ]
+
+    documents = load_pdf(file_path, document_id)
 
     return ingest_documents(documents)

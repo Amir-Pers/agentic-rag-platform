@@ -27,6 +27,9 @@ class RAGSource(BaseModel):
     """
 
     chunk_id: StrictInt
+    document_id: StrictInt
+    chunk_index: StrictInt
+
     source: str
     page: StrictInt
     section: str | None

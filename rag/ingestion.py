@@ -6,17 +6,17 @@ from langchain_core.documents import Document
 from rag.normalization import normalize_text
 
 
-def load_pdf(file_path: str | Path) -> list[Document]:
+def load_pdf(file_path: str | Path, document_id: int) -> list[Document]:
     """
-    Load a PDF file and return its pages as standardized, normalized
-    LangChain Documents.
+    Load a PDF file and return its pages as standardized,
+    normalized LangChain Documents.
 
-    Text is normalized (Unicode NFKC, Arabic->Persian mapping, and
-    reversed-digit fix) right here at load time, so every Document
-    returned by this function is already clean. Callers should NOT
-    run normalize_documents() on the result again — fix_reversed_numbers()
-    is not idempotent, so normalizing twice would re-reverse already
-    correct digit sequences.
+    Args:
+        file_path: Path to the PDF file.
+        document_id: Database ID of the registered document.
+
+    Returns:
+        A list of normalized page Documents.
     """
 
     file_path = Path(file_path)
@@ -27,6 +27,9 @@ def load_pdf(file_path: str | Path) -> list[Document]:
     if not file_path.exists():
         raise FileNotFoundError(f"PDF file not found: {file_path}")
 
+    if document_id <= 0:
+        raise ValueError("document_id must be greater than 0.")
+
     loader = PyPDFLoader(str(file_path))
     documents = loader.load()
 
@@ -36,10 +39,11 @@ def load_pdf(file_path: str | Path) -> list[Document]:
         standardized_document = Document(
             page_content=normalize_text(document.page_content),
             metadata={
+                "document_id": document_id,
                 "source": file_path.name,
                 "page": document.metadata["page"] + 1,
                 "section": None,
-            }
+            },
         )
 
         standardized_documents.append(standardized_document)

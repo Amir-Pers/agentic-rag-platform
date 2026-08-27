@@ -4,14 +4,15 @@ Create the PostgreSQL schema required by the RAG application.
 This script:
     1. Connects to PostgreSQL without registering pgvector.
     2. Enables the pgvector extension if it is not already enabled.
-    3. Calls `create_schema()` to create the RAG tables.
-    4. Exits after the database schema has been created successfully.
+    3. Creates the documents table.
+    4. Creates the rag_chunks table.
+    5. Creates the required database indexes.
 
 The script does not require any manual setup in pgAdmin.
 
-Run from the project root with:
+Run with:
 
-    python -m scripts.create_chunk_table
+    python -m scripts.create_rag_schema
 """
 
 from rag.database import get_connection

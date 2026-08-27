@@ -449,17 +449,18 @@ Introduce stable document/chunk identity and implement the final retrieval archi
 
 ### Document & Chunk Identity
 
-* [ ] Implement stable `document_id` and `chunk_index` throughout the ingestion pipeline
-* [ ] Define and enforce the relationship between documents, chunks, and database IDs
-* [ ] Preserve document/chunk identity and ordering through storage and retrieval
-* [ ] Test document identity, chunk ordering, and metadata integrity
+* [x] Implement stable `document_id` and `chunk_index` throughout the ingestion pipeline
+* [x] Define and enforce the relationship between documents, chunks, and database IDs
+* [x] Preserve document/chunk identity and ordering through storage and retrieval
+* [x] Test document identity, chunk ordering, and metadata integrity
+* [x] Make PDF ingestion idempotent and prevent duplicate chunks
 
 ### Retrieval
 
 * [ ] Implement BM25 keyword search alongside the existing semantic search
 * [ ] Implement hybrid search and candidate-pool generation
 * [ ] Add an optional reranking stage and produce the final Top-K
-* [ ] Preserve complete chunk metadata throughout the retrieval pipeline
+* [x] Preserve complete chunk metadata throughout the retrieval pipeline
 * [ ] Test semantic, BM25, hybrid, and reranked retrieval
 
 ### Final Retrieval Architecture
