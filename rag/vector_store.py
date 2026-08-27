@@ -330,3 +330,48 @@ def get_chunks_by_document_id(document_id: int) -> list[dict]:
         }
         for row in rows
     ]
+
+
+
+def get_all_chunks() -> list[dict]:
+    """
+    Retrieve all stored chunks required for lexical retrieval.
+
+    Returns:
+        A list of all stored chunks containing complete metadata,
+        ordered deterministically by document_id and chunk_index.
+    """
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    rc.id,
+                    rc.document_id,
+                    rc.chunk_index,
+                    rc.content,
+                    d.name AS source,
+                    rc.page,
+                    rc.section
+                FROM rag_chunks rc
+                JOIN documents d
+                    ON d.id = rc.document_id
+                ORDER BY rc.document_id, rc.chunk_index;
+                """
+            )
+
+            rows = cursor.fetchall()
+
+    return [
+        {
+            "id": row[0],
+            "document_id": row[1],
+            "chunk_index": row[2],
+            "content": row[3],
+            "source": row[4],
+            "page": row[5],
+            "section": row[6],
+        }
+        for row in rows
+    ]

@@ -34,6 +34,7 @@ from rag.vector_store import (
     get_chunk,
     delete_chunk,
     delete_document,
+    get_all_chunks,
 )
 
 
@@ -341,6 +342,110 @@ class VectorStoreTests(unittest.TestCase):
             self.assertEqual(
                 chunks[1]["section"],
                 "قوانین",
+            )
+
+        finally:
+            delete_document(
+                self.document_id
+            )
+
+            
+    def test_get_all_chunks_returns_complete_metadata(self):
+        """
+        get_all_chunks must return stored chunks with complete
+        metadata required by lexical retrieval.
+        """
+
+        first_document = Document(
+            page_content="اولین chunk برای تست BM25.",
+            metadata={
+                "document_id": self.document_id,
+                "source": "test.pdf",
+                "page": 1,
+                "section": "رزرو",
+            },
+        )
+
+        second_document = Document(
+            page_content="دومین chunk برای تست BM25.",
+            metadata={
+                "document_id": self.document_id,
+                "source": "test.pdf",
+                "page": 2,
+                "section": None,
+            },
+        )
+
+        embedding = [0.1] * 1024
+
+        first_chunk_id = store_document(
+            document=first_document,
+            embedding=embedding,
+            chunk_index=0,
+        )
+
+        second_chunk_id = store_document(
+            document=second_document,
+            embedding=embedding,
+            chunk_index=1,
+        )
+
+        try:
+            chunks = get_all_chunks()
+
+            matching_chunks = [
+                chunk
+                for chunk in chunks
+                if chunk["document_id"] == self.document_id
+            ]
+
+            self.assertEqual(
+                len(matching_chunks),
+                2,
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["id"],
+                first_chunk_id,
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["chunk_index"],
+                0,
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["content"],
+                first_document.page_content,
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["source"],
+                "test.pdf",
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["page"],
+                1,
+            )
+
+            self.assertEqual(
+                matching_chunks[0]["section"],
+                "رزرو",
+            )
+
+            self.assertEqual(
+                matching_chunks[1]["id"],
+                second_chunk_id,
+            )
+
+            self.assertEqual(
+                matching_chunks[1]["chunk_index"],
+                1,
+            )
+
+            self.assertIsNone(
+                matching_chunks[1]["section"]
             )
 
         finally:
