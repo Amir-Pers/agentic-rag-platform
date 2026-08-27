@@ -28,6 +28,11 @@ CREATE TABLE IF NOT EXISTS rag_chunks (
 
     embedding VECTOR(1024) NOT NULL,
 
+    search_vector TSVECTOR
+        GENERATED ALWAYS AS (
+            to_tsvector('simple', content)
+        ) STORED,
+
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT rag_chunks_document_chunk_unique
@@ -45,11 +50,19 @@ ON rag_chunks(document_id);
 """
 
 
+CREATE_SEARCH_VECTOR_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_rag_chunks_search_vector
+ON rag_chunks
+USING GIN(search_vector);
+"""
+
+
 def create_schema():
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(CREATE_DOCUMENTS_TABLE)
             cursor.execute(CREATE_RAG_CHUNKS_TABLE)
             cursor.execute(CREATE_DOCUMENT_ID_INDEX)
+            cursor.execute(CREATE_SEARCH_VECTOR_INDEX)
 
         connection.commit()

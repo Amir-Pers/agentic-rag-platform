@@ -459,7 +459,7 @@ Introduce stable document/chunk identity and implement the final retrieval archi
 
 * [x] Implement BM25 keyword search alongside the existing semantic search
 * [x] Test BM25 keyword retrieval
-* [ ] Implement PostgreSQL Full-Text Search (FTS)
+* [x] Implement PostgreSQL Full-Text Search (FTS)
 * [ ] Implement hybrid search and candidate-pool generation
 * [ ] Add an optional reranking stage and produce the final Top-K
 * [x] Preserve complete chunk metadata throughout the retrieval pipeline
