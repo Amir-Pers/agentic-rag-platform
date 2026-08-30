@@ -460,10 +460,11 @@ Introduce stable document/chunk identity and implement the final retrieval archi
 * [x] Implement BM25 keyword search alongside the existing semantic search
 * [x] Test BM25 keyword retrieval
 * [x] Implement PostgreSQL Full-Text Search (FTS)
-* [ ] Implement hybrid search and candidate-pool generation
-* [ ] Add an optional reranking stage and produce the final Top-K
+* [x] Implement hybrid search and candidate-pool generation
+* [x] Add an optional reranking stage and produce the final Top-K
 * [x] Preserve complete chunk metadata throughout the retrieval pipeline
-* [ ] Test semantic, FTS, hybrid, and reranked retrieval
+* [x] Test semantic, FTS, hybrid, and reranked retrieval
+* [x]  Decouple reranker selection from the retrieval architecture and support disabling reranking
 
 ### Final Retrieval Architecture
 
@@ -472,7 +473,7 @@ User Query
     │
     ├───────────────┐
     ▼               ▼
-Semantic Search    BM25
+Semantic Search    BM25 / FTS
     │               │
     └───────┬───────┘
             ▼
@@ -486,8 +487,35 @@ Semantic Search    BM25
        (Optional)
             │
             ▼
-         Final Top-K
+        Final Top-K
+            │
+            ▼
+      Context Building
+            │
+            ▼
+           LLM
+            │
+            ▼
+      Source Mapping
+            │
+            ▼
+       RAGResponse
 ```
+
+### Reranker Architecture
+```text
+                    get_reranker()
+                          │
+            ┌─────────────┼─────────────┐
+            ▼             ▼             ▼
+         NoOp           BGE           Jina
+       Reranker       Reranker       Reranker
+                         │             │
+                         └──────┬──────┘
+                                ▼
+                         Llama.cpp Client
+```
+
 
 **Phase 12 outcome:** stable document/chunk identity + complete retrieval stack.
 
