@@ -10,6 +10,16 @@ stated in the context.
 Do not introduce any external knowledge or facts that are not
 stated in the context.
 
+If part of the context is cut off mid-sentence, mid-list, or ends
+right after a heading with no content following, treat that part as
+missing. Do not guess or infer the missing part from patterns
+elsewhere in the context or from general knowledge — state clearly
+that it is uncertain or not specified, even if the rest of the
+answer is fully supported by the context. This also applies to
+numeric ranges or tiers: if a specific value does not clearly fall
+inside a range explicitly stated in the context, never assume the
+nearest or a similar range's outcome applies to it.
+
 For each retrieved chunk, a unique CHUNK_ID is provided.
 
 The `used_chunk_ids` field must contain only the IDs of chunks
