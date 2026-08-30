@@ -5,7 +5,7 @@ from rag.score_fusion import fuse_retrieval_results
 
 def retrieve_hybrid(
     query: str,
-    top_k: int = 5,
+    candidate_top_k: int = 10,
     semantic_top_k: int = 10,
     keyword_top_k: int = 10,
     keyword_engine: str = "bm25",
@@ -20,12 +20,15 @@ def retrieve_hybrid(
         - Keyword retrieval using BM25 or PostgreSQL FTS.
         - Weighted score fusion of both retrieval signals.
 
+    The returned results form the candidate pool for the
+    optional reranking stage.
+
     Args:
         query:
             User's search query.
 
-        top_k:
-            Maximum number of final hybrid results.
+        candidate_top_k:
+            Maximum number of candidates returned by hybrid search.
 
         semantic_top_k:
             Number of candidates retrieved from semantic search.
@@ -46,7 +49,7 @@ def retrieve_hybrid(
             Weight assigned to keyword relevance.
 
     Returns:
-        A list of final hybrid-ranked chunks ordered by
+        A list of hybrid-ranked candidate chunks ordered by
         descending hybrid score.
 
     Raises:
@@ -63,9 +66,12 @@ def retrieve_hybrid(
             "Query cannot be empty"
         )
 
-    if not isinstance(top_k, int) or top_k <= 0:
+    if (
+        not isinstance(candidate_top_k, int)
+        or candidate_top_k <= 0
+    ):
         raise ValueError(
-            "top_k must be greater than 0"
+            "candidate_top_k must be greater than 0"
         )
 
     if (
@@ -100,13 +106,17 @@ def retrieve_hybrid(
         )
 
     # ---------------------------------------------------------------
-    # Retrieve candidates
+    # Retrieve semantic candidates
     # ---------------------------------------------------------------
 
     semantic_results = retrieve(
         query=query,
         top_k=semantic_top_k,
     )
+
+    # ---------------------------------------------------------------
+    # Retrieve keyword candidates
+    # ---------------------------------------------------------------
 
     keyword_results = retrieve_keyword(
         query=query,
@@ -126,7 +136,7 @@ def retrieve_hybrid(
     )
 
     # ---------------------------------------------------------------
-    # Return final Top-K
+    # Return candidate pool
     # ---------------------------------------------------------------
 
-    return fused_results[:top_k]
+    return fused_results[:candidate_top_k]
