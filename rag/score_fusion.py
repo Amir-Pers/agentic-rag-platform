@@ -1,4 +1,3 @@
-# rag/score_fusion.py
 
 def normalize_scores(scores: list[float]) -> list[float]:
     """
@@ -93,10 +92,6 @@ def fuse_retrieval_results(
         for result in semantic_results
     ]
 
-    normalized_semantic_scores = normalize_scores(
-        semantic_scores
-    )
-
     semantic_by_id = {
         result["id"]: (
             result,
@@ -105,7 +100,7 @@ def fuse_retrieval_results(
         for result, normalized_score
         in zip(
             semantic_results,
-            normalized_semantic_scores,
+            semantic_scores,
         )
     }
 

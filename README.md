@@ -12,6 +12,8 @@ The project starts with a Hotel use case to implement and validate the core RAG 
 - LLM Runtime (Development): Ollama
 - Embedding Model: BGE-M3
 - Embedding Runtime (Development): Ollama
+- Reranking Model: bge-reranker-v2-m3-Q4_K_M, jina-reranker-v2-base-multilingual-Q4_K_M, None
+- Reranking Runtime (Development): llama.cpp
 - Database: PostgreSQL
 - Vector Database: PostgreSQL + pgvector
 - External API: Open-Meteo
