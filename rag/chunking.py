@@ -4,10 +4,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from rag.tokenization import get_token_offsets
 
 
-DEFAULT_CHUNK_SIZE = 1000
-DEFAULT_CHUNK_OVERLAP = 200
+DEFAULT_CHUNK_SIZE = 320
+DEFAULT_CHUNK_OVERLAP = 64
 
-DEFAULT_CHUNK_UNIT = "characters"
+DEFAULT_CHUNK_UNIT = "tokens"
 
 VALID_CHUNK_UNITS = {
     "characters",
