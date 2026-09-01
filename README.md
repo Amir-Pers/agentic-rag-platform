@@ -532,6 +532,11 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 * [ ] Create a representative evaluation dataset of 30–50 questions covering factual, numerical, multi-piece, section-specific, similar-wording, and unanswerable questions
 * [ ] Define expected answers and expected source/section metadata
 
+### Chunking
+
+* [x] Implement token-based chunking using the BGE-M3 tokenizer
+* [x] Evaluate chunk size and overlap and finalize the MVP configuration at 320 tokens / 64 tokens overlap
+
 ### Evaluation
 
 * [ ] Evaluate semantic, BM25, hybrid, and hybrid + reranker retrieval
@@ -540,8 +545,18 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Optimization
 
-* [ ] Tune Top-K, chunk size/overlap, hybrid search, and reranking parameters where necessary
+* [ ] Tune Top-K, hybrid search, and reranking parameters where necessary
 * [ ] Select and document the final MVP retrieval configuration
+
+### Codebase & Architecture Refactoring
+
+* [x] Standardize and modularize directory structure (`core/`, `storage/`, `retrieval/`, `generation/`, `reranker/`)
+* [x] Enforce consistent module naming conventions (e.g., `semantic_search.py`) and absolute import paths
+* [x] Implement base interfaces and factory pattern for rerankers (`BaseReranker`, `service.py`)
+
+### Manual RAG Validation
+
+* [ ] Add a single-question RAG evaluation script for inspecting retrieved chunks, scores, reranker results, generated answer, and sources
 
 ### Final Validation
 

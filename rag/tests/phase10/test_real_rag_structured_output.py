@@ -28,9 +28,9 @@ Run:
 import unittest
 from pathlib import Path
 
-from rag.rag_pipeline import answer_question
-from rag.response_schemas import RAGLLMResponse
-from rag.retrieval import retrieve
+from rag.core.rag_pipeline import answer_question
+from rag.core.response_schemas import RAGLLMResponse
+from rag.retrieval.semantic_search import retrieve_semantic
 
 
 OUTPUT_DIR = Path(__file__).parent / "output"
@@ -42,7 +42,7 @@ class TestRealRAGStructuredOutput(unittest.TestCase):
     def test_real_rag_returns_structured_response(self):
         question = "ساعت ورود استاندارد هتل چه زمانی است؟"
 
-        retrieved_results = retrieve(
+        retrieved_results = retrieve_semantic(
             query=question,
             top_k=5,
         )

@@ -15,7 +15,7 @@ Run with:
 from pathlib import Path
 import unittest
 
-from rag.rag_pipeline import answer_question
+from rag.core.rag_pipeline import answer_question
 
 
 OUTPUT_FILE = Path(

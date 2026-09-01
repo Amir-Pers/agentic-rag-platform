@@ -1,7 +1,7 @@
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from rag.tokenization import get_token_offsets
+from rag.retrieval.tokenization import get_token_offsets
 
 
 DEFAULT_CHUNK_SIZE = 320

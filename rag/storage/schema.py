@@ -1,4 +1,4 @@
-from rag.database import get_connection
+from rag.storage.database import get_connection
 
 
 CREATE_DOCUMENTS_TABLE = """

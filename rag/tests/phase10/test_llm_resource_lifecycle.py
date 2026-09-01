@@ -16,7 +16,7 @@ Run with:
 import warnings
 import unittest
 
-import rag.llm as llm_module
+import rag.generation.llm as llm_module
 
 
 class TestLLMResourceLifecycle(unittest.TestCase):

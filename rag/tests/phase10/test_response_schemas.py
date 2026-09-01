@@ -12,7 +12,7 @@ Run:
 
 import unittest
 
-from rag.response_schemas import RAGLLMResponse, RAGSource, RAGResponse
+from rag.core.response_schemas import RAGLLMResponse, RAGSource, RAGResponse
 
 
 class TestRAGLLMResponse(unittest.TestCase):

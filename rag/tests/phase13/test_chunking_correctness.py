@@ -63,8 +63,8 @@ Run from the project root:
 
 from langchain_core.documents import Document
 
-from rag.chunking import split_documents
-from rag.tokenization import (
+from rag.ingestion.chunking import split_documents
+from rag.retrieval.tokenization import (
     count_tokens,
     get_token_offsets,
     tokenize_text,

@@ -10,14 +10,14 @@ import unittest
 
 from langchain_core.documents import Document
 
-from rag.document_store import (
+from rag.storage.document_store import (
     create_document,
     get_document_by_sha256,
 )
-from rag.retrieval import retrieve_bm25
-from rag.vector_store import (
-    delete_document,
-    store_document,
+from rag.retrieval.bm25 import retrieve_bm25
+from rag.storage.vector_store import (
+    delete_chunk,
+    store_chunk,
 )
 
 
@@ -32,7 +32,7 @@ class BM25RetrievalTests(unittest.TestCase):
         )
 
         if existing_document is not None:
-            delete_document(
+            delete_chunk(
                 existing_document["id"]
             )
 
@@ -48,7 +48,7 @@ class BM25RetrievalTests(unittest.TestCase):
         )
 
         if existing_document is not None:
-            delete_document(
+            delete_chunk(
                 existing_document["id"]
             )
 
@@ -88,7 +88,7 @@ class BM25RetrievalTests(unittest.TestCase):
         embedding = [0.1] * 1024
 
         for chunk_index, chunk in enumerate(chunks):
-            store_document(
+            store_chunk(
                 document=chunk,
                 embedding=embedding,
                 chunk_index=chunk_index,
@@ -154,7 +154,7 @@ class BM25RetrievalTests(unittest.TestCase):
                 },
             )
 
-            store_document(
+            store_chunk(
                 document=chunk,
                 embedding=[0.1] * 1024,
                 chunk_index=chunk_index,

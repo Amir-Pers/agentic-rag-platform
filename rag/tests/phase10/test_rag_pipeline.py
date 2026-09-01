@@ -16,8 +16,8 @@ Run:
 import unittest
 from unittest.mock import patch
 
-from rag.response_schemas import RAGLLMResponse, RAGResponse
-from rag.rag_pipeline import answer_question
+from rag.core.response_schemas import RAGLLMResponse, RAGResponse
+from rag.core.rag_pipeline import answer_question
 
 
 RETRIEVED_CHUNKS = [

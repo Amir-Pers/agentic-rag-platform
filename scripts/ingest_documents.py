@@ -18,7 +18,7 @@ Usage:
 import argparse
 from pathlib import Path
 
-from rag.ingestion_pipeline import ingest_pdf
+from rag.ingestion.pipeline import ingest_pdf
 
 
 def ingest_directory(directory: Path) -> None:

@@ -19,7 +19,7 @@ Run with:
 import unittest
 from unittest.mock import MagicMock, patch
 
-from rag.rag_pipeline import answer_question
+from rag.core.rag_pipeline import answer_question
 
 
 class TestAnswerQuestion(unittest.TestCase):

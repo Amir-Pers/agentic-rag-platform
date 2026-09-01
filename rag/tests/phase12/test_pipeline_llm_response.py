@@ -41,7 +41,7 @@ Run from the project root:
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from rag.rag_pipeline import answer_question
+from rag.core.rag_pipeline import answer_question
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +90,7 @@ GOLDEN_QUERIES = [
     "قوانین رزرو و لغو رزرو هتل پارسیان آزادی چیست؟",
     "صبحانه هتل چهار فصل باکو چه ساعتی سرو می‌شود و قوانین ورود و خروج آن چیست؟",
 ]
-
+ 
 # Out-of-domain queries: nothing in the hotel corpus should answer
 # these. The pipeline should not hallucinate a confident answer, and
 # ideally should return zero (or clearly irrelevant) sources.

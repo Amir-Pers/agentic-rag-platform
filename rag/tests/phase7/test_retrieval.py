@@ -19,7 +19,7 @@ Run with:
 import unittest
 from unittest.mock import patch
 
-from rag.retrieval import retrieve
+from rag.retrieval.semantic_search import retrieve_semantic
 
 
 class TestRetrieve(unittest.TestCase):
@@ -51,7 +51,7 @@ class TestRetrieve(unittest.TestCase):
         mock_embed_text.return_value = query_embedding
         mock_search_similar_documents.return_value = expected_results
 
-        results = retrieve(
+        results = retrieve_semantic(
             query,
             top_k=5,
         )
@@ -69,25 +69,25 @@ class TestRetrieve(unittest.TestCase):
         """Verify that an empty query is rejected."""
 
         with self.assertRaises(ValueError):
-            retrieve("")
+            retrieve_semantic("")
 
     def test_rejects_whitespace_only_query(self):
         """Verify that a whitespace-only query is rejected."""
 
         with self.assertRaises(ValueError):
-            retrieve("   ")
+            retrieve_semantic("   ")
 
     def test_rejects_invalid_top_k(self):
         """Verify that top_k must be greater than zero."""
 
         with self.assertRaises(ValueError):
-            retrieve(
+            retrieve_semantic(
                 "شرایط لغو رزرو چیست؟",
                 top_k=0,
             )
 
         with self.assertRaises(ValueError):
-            retrieve(
+            retrieve_semantic(
                 "شرایط لغو رزرو چیست؟",
                 top_k=-1,
             )

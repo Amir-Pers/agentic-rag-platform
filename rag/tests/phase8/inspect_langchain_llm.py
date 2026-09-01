@@ -9,7 +9,7 @@ Run with:
     python -m rag.tests.phase8.inspect_langchain_llm
 """
 
-from rag.llm import get_llm
+from rag.generation.llm import get_llm
 
 
 def main():

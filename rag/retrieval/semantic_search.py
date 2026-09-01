@@ -1,10 +1,8 @@
-from rag.embedding import embed_text
-from rag.vector_store import (
-    search_similar_documents,
-)
+from rag.retrieval.embedding import embed_text
+from rag.storage.vector_store import search_similar_documents
 
 
-def retrieve(query: str, top_k: int = 5) -> list[dict]:
+def retrieve_semantic(query: str, top_k: int = 5) -> list[dict]:
     """
     Retrieve the most semantically similar document chunks for a query.
 

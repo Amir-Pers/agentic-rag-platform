@@ -62,7 +62,7 @@ Output:
 
 import os
 
-from rag.hybrid_search import retrieve_hybrid
+from rag.retrieval.hybrid_search import retrieve_hybrid
 from rag.reranker.service import get_reranker
 
 

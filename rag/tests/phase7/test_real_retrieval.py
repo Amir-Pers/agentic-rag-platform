@@ -26,16 +26,16 @@ Run with:
 import unittest
 from pathlib import Path
 
-from rag.chunking import split_documents
-from rag.embedding import embed_text
-from rag.ingestion import (
+from rag.ingestion.chunking import split_documents
+from rag.retrieval.embedding import embed_text
+from rag.ingestion.pdf_loader import (
     load_pdf,
-    normalize_documents,
 )
+from rag.core.normalization import normalize_documents
 from rag.retrieval import retrieve
-from rag.vector_store import (
-    delete_document,
-    store_document,
+from rag.storage.vector_store import (
+    delete_chunk,
+    store_chunk,
 )
 
 
@@ -71,8 +71,8 @@ class RealRetrievalTests(unittest.TestCase):
                 self.assertIsInstance(embedding, list)
                 self.assertEqual(len(embedding), 1024)
 
-                document_id = store_document(
-                    document=chunk,
+                document_id = store_chunk(
+                    chunk=chunk,
                     embedding=embedding,
                 )
 
@@ -142,7 +142,7 @@ class RealRetrievalTests(unittest.TestCase):
         finally:
             # Always clean up all test records.
             for document_id in stored_ids:
-                delete_document(document_id)
+                delete_chunk(document_id)
 
     @staticmethod
     def _write_results(

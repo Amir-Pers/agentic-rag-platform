@@ -1,4 +1,4 @@
-from rag.response_schemas import RAGSource
+from rag.core.response_schemas import RAGSource
 
 
 def build_sources(

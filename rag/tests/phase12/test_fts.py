@@ -11,7 +11,7 @@ Run with:
 
 import unittest
 
-from rag.fts import retrieve_fts
+from rag.retrieval.fts import retrieve_fts
 
 
 class PostgreSQLFTSTests(unittest.TestCase):

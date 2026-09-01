@@ -20,7 +20,7 @@ Run with:
 
 import unittest
 
-from rag.score_fusion import (
+from rag.retrieval.score_fusion import (
     fuse_retrieval_results,
     normalize_scores,
 )

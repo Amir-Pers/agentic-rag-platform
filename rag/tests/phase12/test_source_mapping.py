@@ -8,7 +8,7 @@ Run with:
 
 import unittest
 
-from rag.source_mapping import build_sources
+from rag.generation.source_mapping import build_sources
 
 
 class SourceMappingTests(unittest.TestCase):

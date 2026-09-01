@@ -20,7 +20,7 @@ Output:
 import unittest
 from pathlib import Path
 
-from rag.hybrid_search import retrieve_hybrid
+from rag.retrieval.hybrid_search import retrieve_hybrid
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

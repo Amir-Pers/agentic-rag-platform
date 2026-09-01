@@ -19,7 +19,7 @@ from pathlib import Path
 import unittest
 import warnings
 
-import rag.llm as llm_module
+import rag.generation.llm as llm_module
 
 
 OUTPUT_DIR = Path(__file__).parent / "output"

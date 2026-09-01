@@ -11,13 +11,13 @@ the documents table using document_id.
 from langchain_core.documents import Document
 from pgvector import Vector
 
-from rag.database import get_connection
+from rag.storage.database import get_connection
 
 
 EMBEDDING_DIMENSION = 1024
 
 
-def store_document(
+def store_chunk(
     document: Document,
     embedding: list[float],
     chunk_index: int,
@@ -330,7 +330,6 @@ def get_chunks_by_document_id(document_id: int) -> list[dict]:
         }
         for row in rows
     ]
-
 
 
 def get_all_chunks() -> list[dict]:

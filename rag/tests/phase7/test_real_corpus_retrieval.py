@@ -29,16 +29,17 @@ Run with:
 import unittest
 from pathlib import Path
 
-from rag.chunking import split_documents
-from rag.embedding import embed_text
-from rag.ingestion import (
+from rag.ingestion.chunking import split_documents
+from rag.retrieval.embedding import embed_text
+from rag.ingestion.pdf_loader import (
     load_pdf,
-    normalize_documents,
 )
-from rag.retrieval import retrieve
-from rag.vector_store import (
-    delete_document,
-    store_document,
+from rag.core.normalization import normalize_documents
+
+from rag.retrieval.semantic_search import retrieve_semantic 
+from rag.storage.vector_store import (
+    delete_chunk,
+    store_chunk,
 )
 
 
@@ -124,8 +125,8 @@ class RealCorpusRetrievalTests(unittest.TestCase):
                     1024,
                 )
 
-                document_id = store_document(
-                    document=chunk,
+                document_id = store_chunk(
+                    chunk=chunk,
                     embedding=embedding,
                 )
 
@@ -145,7 +146,7 @@ class RealCorpusRetrievalTests(unittest.TestCase):
 
             # Run one query for each document.
             for source, query in QUERIES.items():
-                results = retrieve(
+                results = retrieve_semantic(
                     query,
                     top_k=5,
                 )
@@ -220,7 +221,7 @@ class RealCorpusRetrievalTests(unittest.TestCase):
         finally:
             # Always clean up every test record.
             for document_id in stored_ids:
-                delete_document(document_id)
+                delete_chunk(document_id)
 
     @staticmethod
     def _write_results(

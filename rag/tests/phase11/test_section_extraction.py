@@ -22,9 +22,9 @@ Run with:
 from pathlib import Path
 import unittest
 
-from rag.ingestion import load_pdf
-from rag.normalization import normalize_documents
-from rag.section_extraction import extract_sections
+from rag.ingestion.pdf_loader import load_pdf
+from rag.core.normalization import normalize_documents
+from rag.ingestion.section_extraction import extract_sections
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

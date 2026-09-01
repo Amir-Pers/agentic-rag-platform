@@ -27,7 +27,7 @@ Output:
 import unittest
 from pathlib import Path
 
-from rag.rag_pipeline import answer_question
+from rag.core.rag_pipeline import answer_question
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

@@ -36,7 +36,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from rag.rag_pipeline import answer_question
+from rag.core.rag_pipeline import answer_question
 
 
 # ---------------------------------------------------------------------------

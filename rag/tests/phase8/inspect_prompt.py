@@ -13,8 +13,8 @@ Run with:
 
 from pathlib import Path
 
-from rag.llm import get_llm
-from rag.prompts import build_rag_prompt
+from rag.generation.llm import get_llm
+from rag.generation.prompts import build_rag_prompt
 
 
 CONTEXT = """

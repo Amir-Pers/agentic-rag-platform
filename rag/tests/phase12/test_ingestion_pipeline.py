@@ -9,12 +9,12 @@ Run with:
 import unittest
 from pathlib import Path
 
-from rag.database import get_connection
-from rag.document_store import (
+from rag.storage.database import get_connection
+from rag.storage.document_store import (
     calculate_sha256,
     get_document_by_sha256,
 )
-from rag.ingestion_pipeline import ingest_pdf
+from rag.ingestion.pipeline import ingest_pdf
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

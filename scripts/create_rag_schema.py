@@ -15,8 +15,8 @@ Run with:
     python -m scripts.create_rag_schema
 """
 
-from rag.database import get_connection
-from rag.schema import create_schema
+from rag.storage.database import get_connection
+from rag.storage.schema import create_schema
 
 
 def enable_pgvector() -> None:

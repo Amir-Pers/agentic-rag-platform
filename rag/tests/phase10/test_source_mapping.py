@@ -14,7 +14,7 @@ Run:
 
 import unittest
 
-from rag.source_mapping import build_sources
+from rag.generation.source_mapping import build_sources
 
 
 RETRIEVED_CHUNKS = [

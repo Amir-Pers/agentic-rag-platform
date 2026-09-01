@@ -14,7 +14,7 @@ the ingestion pipeline to associate chunks with their parent document.
 import hashlib
 from pathlib import Path
 
-from rag.database import get_connection
+from rag.storage.database import get_connection
 
 
 def calculate_sha256(file_path: str | Path) -> str:

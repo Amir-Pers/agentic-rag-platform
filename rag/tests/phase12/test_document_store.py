@@ -24,7 +24,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rag.document_store import (
+from rag.storage.document_store import (
     calculate_sha256,
     create_document,
     get_document_by_sha256,

@@ -15,7 +15,7 @@ Run with:
 
 import unittest
 
-from rag.llm import get_llm
+from rag.generation.llm import get_llm
 
 
 class TestLangChainLLM(unittest.TestCase):

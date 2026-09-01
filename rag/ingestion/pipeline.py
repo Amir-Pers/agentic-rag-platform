@@ -9,12 +9,12 @@ from pathlib import Path
 
 from langchain_core.documents import Document
 
-from rag.chunking import split_documents
-from rag.document_store import get_or_create_document
-from rag.embedding import embed_text
-from rag.ingestion import load_pdf
-from rag.section_extraction import extract_sections
-from rag.vector_store import store_document, get_chunks_by_document_id
+from rag.ingestion.chunking import split_documents
+from rag.storage.document_store import get_or_create_document
+from rag.retrieval.embedding import embed_text
+from rag.ingestion.pdf_loader import load_pdf
+from rag.ingestion.section_extraction import extract_sections
+from rag.storage.vector_store import store_chunk, get_chunks_by_document_id
 
 
 def ingest_documents(documents: list[Document]) -> list[int]:
@@ -57,7 +57,7 @@ def ingest_documents(documents: list[Document]) -> list[int]:
             chunk.page_content
         )
 
-        chunk_id = store_document(
+        chunk_id = store_chunk(
             document=chunk,
             embedding=embedding,
             chunk_index=chunk_index,

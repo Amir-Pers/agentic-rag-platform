@@ -26,7 +26,7 @@ from unittest.mock import patch
 
 from langchain_core.documents import Document
 
-from rag.ingestion_pipeline import (
+from rag.ingestion.pipeline import (
     ingest_documents,
     ingest_pdf,
 )

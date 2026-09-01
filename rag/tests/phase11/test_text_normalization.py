@@ -17,7 +17,7 @@ Run with:
 from pathlib import Path
 import unittest
 
-from rag.normalization import normalize_text
+from rag.core.normalization import normalize_text
 
 
 OUTPUT_DIR = Path(__file__).parent / "output"

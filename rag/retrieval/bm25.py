@@ -2,7 +2,7 @@ import math
 import re
 from collections import Counter
 
-from rag.vector_store import (
+from rag.storage.vector_store import (
     get_all_chunks,
 )
 

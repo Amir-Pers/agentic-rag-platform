@@ -30,8 +30,8 @@ Run all tests:
 import unittest
 from pathlib import Path
 
-from rag.rag_pipeline import answer_question
-from rag.response_schemas import RAGResponse
+from rag.core.rag_pipeline import answer_question
+from rag.core.response_schemas import RAGResponse
 
 
 OUTPUT_DIR = Path(__file__).parent / "output"

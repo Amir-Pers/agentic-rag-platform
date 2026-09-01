@@ -18,8 +18,8 @@ from datetime import datetime
 from pathlib import Path
 import unittest
 
-from rag.llm import close_llm
-from rag.rag_pipeline import answer_question
+from rag.generation.llm import close_llm
+from rag.core.rag_pipeline import answer_question
 
 
 OUTPUT_DIR = Path(__file__).parent / "output"

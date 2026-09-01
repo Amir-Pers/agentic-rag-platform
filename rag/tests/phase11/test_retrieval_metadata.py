@@ -13,7 +13,7 @@ Run with:
 
 import unittest
 
-from rag.retrieval import retrieve
+from rag.retrieval.semantic_search import retrieve_semantic
 
 
 class TestPhase11RetrievalMetadata(unittest.TestCase):
@@ -25,7 +25,7 @@ class TestPhase11RetrievalMetadata(unittest.TestCase):
         metadata.
         """
 
-        results = retrieve(
+        results = retrieve_semantic(
             query="شرایط لغو رزرو هتل عباسی",
             top_k=5,
         )
@@ -56,7 +56,7 @@ class TestPhase11RetrievalMetadata(unittest.TestCase):
         At least one retrieved chunk should contain a non-empty section.
         """
 
-        results = retrieve(
+        results = retrieve_semantic(
             query="شرایط لغو رزرو هتل عباسی",
             top_k=5,
         )
@@ -78,7 +78,7 @@ class TestPhase11RetrievalMetadata(unittest.TestCase):
         at least one chunk from the cancellation section.
         """
 
-        results = retrieve(
+        results = retrieve_semantic(
             query="شرایط لغو رزرو هتل عباسی",
             top_k=5,
         )
@@ -105,12 +105,12 @@ class TestPhase11RetrievalMetadata(unittest.TestCase):
         Retrieved section metadata must be included in the RAG context.
         """
 
-        results = retrieve(
+        results = retrieve_semantic(
             query="شرایط لغو رزرو هتل عباسی",
             top_k=5,
         )
 
-        from rag.prompts import build_rag_context
+        from rag.generation.prompts import build_rag_context
 
         context = build_rag_context(results)
 
@@ -129,12 +129,12 @@ class TestPhase11RetrievalMetadata(unittest.TestCase):
         RAG context must preserve source and page metadata from retrieval.
         """
 
-        results = retrieve(
+        results = retrieve_semantic(
             query="شرایط لغو رزرو هتل عباسی",
             top_k=5,
         )
 
-        from rag.prompts import build_rag_context
+        from rag.generation.prompts import build_rag_context
 
         context = build_rag_context(results)
 

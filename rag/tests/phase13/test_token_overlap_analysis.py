@@ -55,7 +55,7 @@ from statistics import mean, median
 from langchain_core.documents import Document
 
 from rag.ingestion import load_pdf
-from rag.tokenization import tokenize_text
+from rag.retrieval.tokenization import tokenize_text
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

@@ -13,8 +13,8 @@ Run:
 
 import unittest
 
-from rag.prompts import build_rag_context
-from rag.prompts import build_rag_prompt
+from rag.generation.prompts import build_rag_context
+from rag.generation.prompts import build_rag_prompt
 
 class TestBuildRAGContext(unittest.TestCase):
 

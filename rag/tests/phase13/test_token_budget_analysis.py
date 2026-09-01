@@ -71,8 +71,8 @@ import statistics
 import unittest
 from pathlib import Path
 
-from rag.tokenization import count_tokens
-from rag.vector_store import get_all_chunks
+from rag.retrieval.tokenization import count_tokens
+from rag.storage.vector_store import get_all_chunks
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

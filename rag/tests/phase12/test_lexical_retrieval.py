@@ -16,8 +16,8 @@ Run with:
 from pathlib import Path
 import sys
 
-from rag.bm25 import retrieve_bm25
-from rag.fts import retrieve_fts
+from rag.retrieval.bm25 import retrieve_bm25
+from rag.retrieval.fts import retrieve_fts
 
 
 TOP_K = 5

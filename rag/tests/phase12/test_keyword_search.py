@@ -11,7 +11,7 @@ Run with:
 
 import unittest
 
-from rag.keyword_search import retrieve_keyword
+from rag.retrieval.keyword_search import retrieve_keyword
 
 
 class KeywordSearchTests(unittest.TestCase):

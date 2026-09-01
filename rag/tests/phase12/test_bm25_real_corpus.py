@@ -24,7 +24,7 @@ Output:
 import unittest
 from pathlib import Path
 
-from rag.retrieval import retrieve_bm25
+from rag.retrieval.bm25 import retrieve_bm25
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

@@ -70,10 +70,10 @@ from statistics import mean, median
 
 from langchain_core.documents import Document
 
-from rag.chunking import split_documents
+from rag.ingestion.chunking import split_documents
 from rag.ingestion import load_pdf
-from rag.section_extraction import extract_sections
-from rag.tokenization import (
+from rag.ingestion.section_extraction import extract_sections
+from rag.retrieval.tokenization import (
     get_token_offsets,
     tokenize_text,
 )

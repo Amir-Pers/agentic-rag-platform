@@ -59,9 +59,9 @@ from pathlib import Path
 
 import numpy as np
 
-from rag.embedding import embed_text
+from rag.retrieval.embedding import embed_text
 from rag.ingestion import load_pdf
-from rag.chunking import split_documents
+from rag.ingestion.chunking import split_documents
 
 
 CORPUS_DIR = (

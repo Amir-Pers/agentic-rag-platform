@@ -3,7 +3,7 @@ from pathlib import Path
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 
-from rag.normalization import normalize_text
+from rag.core.normalization import normalize_text
 
 
 def load_pdf(file_path: str | Path, document_id: int) -> list[Document]:

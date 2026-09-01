@@ -27,7 +27,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from rag.database import get_connection
+from rag.storage.database import get_connection
 
 
 DEFAULT_OUTPUT = Path("scripts") / "output" / "chunks_dump.txt"

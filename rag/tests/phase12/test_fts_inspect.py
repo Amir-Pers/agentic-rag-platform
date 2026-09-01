@@ -16,7 +16,7 @@ Output:
 import unittest
 from pathlib import Path
 
-from rag.fts import retrieve_fts
+from rag.retrieval.fts import retrieve_fts
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

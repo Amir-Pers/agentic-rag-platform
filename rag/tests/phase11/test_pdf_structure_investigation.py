@@ -29,7 +29,7 @@ Run with:
 from pathlib import Path
 import unittest
 
-from rag.ingestion import load_pdf
+from rag.ingestion.pdf_loader import load_pdf
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

@@ -1,6 +1,6 @@
-from rag.keyword_search import retrieve_keyword
-from rag.retrieval import retrieve
-from rag.score_fusion import fuse_retrieval_results
+from rag.retrieval.keyword_search import retrieve_keyword
+from rag.retrieval.semantic_search import retrieve_semantic
+from rag.retrieval.score_fusion import fuse_retrieval_results
 
 
 def retrieve_hybrid(
@@ -109,7 +109,7 @@ def retrieve_hybrid(
     # Retrieve semantic candidates
     # ---------------------------------------------------------------
 
-    semantic_results = retrieve(
+    semantic_results = retrieve_semantic(
         query=query,
         top_k=semantic_top_k,
     )

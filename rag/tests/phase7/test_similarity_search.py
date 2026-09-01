@@ -17,10 +17,10 @@ import unittest
 
 from langchain_core.documents import Document
 
-from rag.vector_store import (
-    delete_document,
+from rag.storage.vector_store import (
+    delete_chunk,
     search_similar_documents,
-    store_document,
+    store_chunk,
 )
 
 
@@ -83,14 +83,14 @@ class TestSimilaritySearch(unittest.TestCase):
         ]
 
         for document, embedding in self.documents:
-            document_id = store_document(document, embedding)
+            document_id = store_chunk(chunk=document, embedding=embedding)
             self.document_ids.append(document_id)
 
     def tearDown(self):
         """Delete all test documents from the database."""
 
         for document_id in self.document_ids:
-            delete_document(document_id)
+            delete_chunk(document_id)
 
     def test_returns_top_k_results(self):
         """Verify that the requested number of results is returned."""

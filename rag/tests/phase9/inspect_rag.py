@@ -20,9 +20,9 @@ The output file is:
 
 from pathlib import Path
 
-from rag.retrieval import retrieve
-from rag.prompts import build_rag_prompt
-from rag.llm import get_llm
+from rag.retrieval.semantic_search import retrieve_semantic
+from rag.generation.prompts import build_rag_prompt
+from rag.generation.llm import get_llm
 
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
@@ -83,7 +83,7 @@ def main() -> None:
             question_type = item["type"]
             question = item["question"]
 
-            results = retrieve(
+            results = retrieve_semantic(
                 query=question,
                 top_k=5,
             )
