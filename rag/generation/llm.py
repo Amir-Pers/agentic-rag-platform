@@ -28,25 +28,19 @@ def get_llm() -> ChatOllama:
     return _llm
 
 
-def get_structured_llm(
-    schema: type[SchemaT],
-    include_raw: bool = False,
-):
+def get_structured_llm(schema: type[SchemaT]):
     """
     Return a cached structured-output LLM for the given schema.
 
     A separate structured-output wrapper is cached for each schema.
     """
 
-    cache_key = (schema, include_raw)
-
-    if cache_key not in _structured_llm_cache:
-        _structured_llm_cache[cache_key] = get_llm().with_structured_output(
-            schema,
-            include_raw=include_raw,
+    if schema not in _structured_llm_cache:
+        _structured_llm_cache[schema] = get_llm().with_structured_output(
+            schema
         )
 
-    return _structured_llm_cache[cache_key]
+    return _structured_llm_cache[schema]
 
 
 def close_llm() -> None:

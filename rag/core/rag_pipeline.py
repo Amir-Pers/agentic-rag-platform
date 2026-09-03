@@ -1,6 +1,6 @@
 from rag.generation.llm import get_structured_llm
 from rag.generation.prompts import build_rag_prompt, build_rag_context
-from rag.core.response_schemas import RAGLLMResponse, RAGResponse, RAGTokenUsage
+from rag.core.response_schemas import RAGLLMResponse, RAGResponse
 from rag.generation.source_mapping import build_sources
 from rag.retrieval.hybrid_search import retrieve_hybrid
 from rag.reranker.service import get_reranker
@@ -130,28 +130,9 @@ def answer_question(
 
     llm = get_structured_llm(
         RAGLLMResponse,
-        include_raw=False,
     )
 
-    llm_result = llm.invoke(prompt)
-
-    llm_response = llm_result["parsed"]
-    raw_llm_response = llm_result["raw"]
-
-    usage_metadata = getattr(
-        raw_llm_response,
-        "usage_metadata",
-        None,
-    )
-
-    token_usage = None
-
-    if usage_metadata:
-        token_usage = RAGTokenUsage(
-            input_tokens=usage_metadata["input_tokens"],
-            output_tokens=usage_metadata["output_tokens"],
-            total_tokens=usage_metadata["total_tokens"],
-        )
+    llm_response = llm.invoke(prompt)
 
     # ---------------------------------------------------------------
     # Source mapping
@@ -169,5 +150,4 @@ def answer_question(
     return RAGResponse(
         answer=llm_response.answer,
         sources=sources,
-        token_usage=token_usage,
     )
