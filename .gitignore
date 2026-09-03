@@ -47,6 +47,7 @@ rag/tests/phase13/output/
 
 # Scrpits Output
 scripts/output
+scripts/data
 
 # Tokenizer assets
 rag/retrieval/tokenizer_assets/*

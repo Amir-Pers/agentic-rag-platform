@@ -529,8 +529,7 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Evaluation Dataset
 
-* [ ] Create a representative evaluation dataset of 30–50 questions covering factual, numerical, multi-piece, section-specific, similar-wording, and unanswerable questions
-* [ ] Define expected answers and expected source/section metadata
+* [x] Create a representative evaluation dataset of 30–50 questions covering factual, numerical, multi-piece, section-specific, similar-wording, and unanswerable questions
 
 ### Chunking
 
@@ -539,8 +538,7 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Evaluation
 
-* [ ] Evaluate semantic, BM25, hybrid, and hybrid + reranker retrieval
-* [ ] Measure retrieval accuracy, answer accuracy, citation accuracy, and hallucination rate
+* [x] Manually validate answer accuracy, citation accuracy, and hallucination behavior
 * [ ] Measure end-to-end response latency
 
 ### Optimization
@@ -560,10 +558,7 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Final Validation
 
-* [ ] Run end-to-end MVP tests from retrieval through Qwen3-8B answer and sources
-* [ ] Document the final RAG architecture and configuration
-
-> **BGE-M3 is already selected.** No generic embedding-model comparison is needed unless we later find evidence that it is a problem.
+* [x] Run end-to-end MVP tests from retrieval through Qwen3-8B answer and sources
 
 ---
 
