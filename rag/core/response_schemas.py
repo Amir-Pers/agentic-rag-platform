@@ -36,6 +36,12 @@ class RAGSource(BaseModel):
     content: str
 
 
+class RAGTokenUsage(BaseModel):
+    input_tokens: StrictInt
+    output_tokens: StrictInt
+    total_tokens: StrictInt
+
+
 class RAGResponse(BaseModel):
     """
     Final application-level response returned by the RAG pipeline.
@@ -44,3 +50,5 @@ class RAGResponse(BaseModel):
     answer: str
 
     sources: list[RAGSource]
+
+    token_usage: RAGTokenUsage | None = None

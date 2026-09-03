@@ -8,6 +8,7 @@ MODEL_NAME = "qwen3:8b"
 SchemaT = TypeVar("SchemaT")
 
 _llm: ChatOllama | None = None
+
 _structured_llm_cache: dict[type, object] = {}
 
 
@@ -27,19 +28,25 @@ def get_llm() -> ChatOllama:
     return _llm
 
 
-def get_structured_llm(schema: type[SchemaT]):
+def get_structured_llm(
+    schema: type[SchemaT],
+    include_raw: bool = False,
+):
     """
     Return a cached structured-output LLM for the given schema.
 
     A separate structured-output wrapper is cached for each schema.
     """
 
-    if schema not in _structured_llm_cache:
-        _structured_llm_cache[schema] = get_llm().with_structured_output(
-            schema
+    cache_key = (schema, include_raw)
+
+    if cache_key not in _structured_llm_cache:
+        _structured_llm_cache[cache_key] = get_llm().with_structured_output(
+            schema,
+            include_raw=include_raw,
         )
 
-    return _structured_llm_cache[schema]
+    return _structured_llm_cache[cache_key]
 
 
 def close_llm() -> None:

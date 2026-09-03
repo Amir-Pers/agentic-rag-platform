@@ -539,7 +539,7 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 ### Evaluation
 
 * [x] Manually validate answer accuracy, citation accuracy, and hallucination behavior
-* [ ] Measure end-to-end response latency
+* [x] Measure end-to-end response latency
 
 ### Optimization
 
@@ -554,7 +554,7 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Manual RAG Validation
 
-* [ ] Add a single-question RAG evaluation script for inspecting retrieved chunks, scores, reranker results, generated answer, and sources
+* [x] Add a single-question RAG evaluation script for inspecting retrieved chunks, scores, reranker results, generated answer, and sources
 
 ### Final Validation
 
