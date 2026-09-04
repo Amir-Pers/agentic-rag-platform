@@ -43,7 +43,7 @@ Usage from project root:
       -c 2048 `
       --port 8082
 
-    python -m scripts.test_response_time
+    python -m rag.tests.phase13.test_response_time
 
 Note:
     The Jina reranker must be configured/running according to the
@@ -87,8 +87,8 @@ KEYWORD_TOP_K = 10
 
 KEYWORD_ENGINE = "bm25"
 
-SEMANTIC_WEIGHT = 0.7
-KEYWORD_WEIGHT = 0.3
+SEMANTIC_WEIGHT = 0.8
+KEYWORD_WEIGHT = 0.2
 
 
 # -----------------------------------------------------------------------------

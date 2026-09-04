@@ -52,8 +52,8 @@ SEMANTIC_TOP_K: int = 10
 KEYWORD_TOP_K: int = 10
 
 KEYWORD_ENGINE: str = "bm25"  # Supported: "bm25", "fts"
-SEMANTIC_WEIGHT: float = 0.7
-KEYWORD_WEIGHT: float = 0.3
+SEMANTIC_WEIGHT: float = 0.8
+KEYWORD_WEIGHT: float = 0.2
 
 RERANKER_ENGINE: str = "bge"  # Supported: "none", "bge", "jina"
 

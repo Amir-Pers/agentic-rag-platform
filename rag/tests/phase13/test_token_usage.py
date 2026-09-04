@@ -21,7 +21,7 @@ Usage from project root:
       -c 2048 `
       --port 8082
 
-    python -m scripts.test_token_usage
+    python -m rag.tests.phase13.test_token_usage
 """
 
 from pathlib import Path

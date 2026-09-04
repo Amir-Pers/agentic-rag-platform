@@ -543,8 +543,8 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 
 ### Optimization
 
-* [ ] Tune Top-K, hybrid search, and reranking parameters where necessary
-* [ ] Select and document the final MVP retrieval configuration
+* [x] Tune Top-K, hybrid search, and reranking parameters where necessary
+* [x] Select and document the final MVP retrieval configuration
 
 ### Codebase & Architecture Refactoring
 
@@ -559,6 +559,26 @@ Evaluate the complete RAG pipeline and select the final MVP configuration.
 ### Final Validation
 
 * [x] Run end-to-end MVP tests from retrieval through Qwen3-8B answer and sources
+
+### Final MVP Configuration
+
+```text
+Chunk Size: 320 tokens
+Chunk Overlap: 64 tokens
+
+Candidate Top-K: 10
+Semantic Top-K: 10
+Keyword Top-K: 10
+
+Final Top-K: 5
+
+Semantic Weight: 0.8
+Keyword Weight: 0.2
+Keyword Engine: BM25
+
+Reranker: BGE
+LLM: Qwen3-8B
+```
 
 ---
 
