@@ -59,8 +59,8 @@ from pathlib import Path
 
 import numpy as np
 
-from rag.retrieval.embedding import embed_text
-from rag.ingestion import load_pdf
+from rag.retrieval.embeddings.service import get_embedding_provider
+from rag.ingestion.pdf_loader import load_pdf
 from rag.ingestion.chunking import split_documents
 
 
@@ -208,8 +208,14 @@ def embed_chunks(chunks):
             end="\r",
         )
 
+        embedding_provider = get_embedding_provider(
+            provider="ollama",
+            model="bge-m3",
+        )
+
+
         embeddings.append(
-            embed_text(
+            embedding_provider.embed_text(
                 chunk.page_content
             )
         )
@@ -294,7 +300,12 @@ def evaluate_configuration(
         query = evaluation["query"]
         expected_source = evaluation["expected_source"]
 
-        query_embedding = embed_text(
+        embedding_provider = get_embedding_provider(
+            provider="ollama",
+            model="bge-m3",
+        )
+
+        query_embedding = embedding_provider.embed_text(
             query
         )
 

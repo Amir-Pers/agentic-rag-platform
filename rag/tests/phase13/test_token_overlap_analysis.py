@@ -54,7 +54,7 @@ from statistics import mean, median
 
 from langchain_core.documents import Document
 
-from rag.ingestion import load_pdf
+from rag.ingestion.pdf_loader import load_pdf
 from rag.retrieval.tokenization import tokenize_text
 
 

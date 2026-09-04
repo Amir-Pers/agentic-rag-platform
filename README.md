@@ -582,7 +582,83 @@ LLM: Qwen3-8B
 
 ---
 
-## Phase 14 — SQL Tool
+# Phase 14 — Model Provider Abstraction & API Integration
+
+Refactor the model layer to support both Ollama and API-based providers while keeping the core RAG pipeline provider-independent.
+
+### Architecture & Abstraction
+
+- [ ] Define provider-independent interfaces for Embedding and LLM
+- [ ] Implement service/factory layers for provider selection
+- [ ] Separate provider implementations from the core RAG pipeline
+
+### Embedding
+
+- [ ] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
+- [ ] Implement API-based embedding support
+- [ ] Add environment-based embedding provider and model configuration
+- [ ] Verify document and query embeddings use the same configured model
+
+### LLM
+
+- [ ] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
+- [ ] Implement API-based LLM support
+- [ ] Preserve structured output with `RAGLLMResponse`
+- [ ] Add environment-based LLM provider and model configuration
+
+### Configuration & Security
+
+- [ ] Centralize model/provider configuration
+- [ ] Manage API credentials through environment variables
+- [ ] Ensure secrets are excluded from version control
+
+### Pipeline Integration
+
+- [ ] Remove direct Ollama dependencies from the RAG pipeline
+- [ ] Verify provider switching requires configuration changes only
+- [ ] Preserve the Phase 13 MVP retrieval configuration
+
+### Validation
+
+- [ ] Test Ollama Embedding + Ollama LLM
+- [ ] Test API Embedding + API LLM
+- [ ] Test mixed provider configurations
+- [ ] Run end-to-end RAG validation after refactoring
+
+### Evaluation & Documentation
+
+- [ ] Compare Ollama and API providers for quality, latency, and cost
+- [ ] Document the provider architecture and configuration
+- [ ] Document how to switch between supported providers
+
+### Phase 14 Definition of Done
+
+The RAG pipeline is provider-independent and supports configurable Ollama and API-based Embedding and LLM providers.
+
+Final architecture:
+
+                 ┌───────────────────┐
+                 │    RAG Pipeline   │
+                 └─────────┬─────────┘
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+      ┌───────▼────────┐       ┌────────▼───────┐
+      │ Embedding      │       │ LLM            │
+      │ Abstraction    │       │ Abstraction    │
+      └───────┬────────┘       └────────┬───────┘
+              │                         │
+        ┌─────┴─────┐             ┌─────┴─────┐
+        │           │             │           │
+      Ollama       API          Ollama       API
+        │           │             │           │
+      BGE-M3      API Model    Qwen3-8B    API Model
+
+Provider switching should require configuration changes only, without modifying the core RAG pipeline.
+
+---
+
+## Phase 15 — SQL Tool
 
 Expose the structured Hotel database as a controlled LangChain Tool.
 
@@ -608,7 +684,7 @@ PostgreSQL
 
 ---
 
-## Phase 15 — RAG Tool
+## Phase 16 — RAG Tool
 
 Expose the validated RAG pipeline as a LangChain Tool.
 
@@ -639,7 +715,7 @@ search_hotel_knowledge(question)
 
 ---
 
-## Phase 16 — Weather Tool
+## Phase 17 — Weather Tool
 
 Add real-time external information.
 
@@ -660,7 +736,7 @@ Open-Meteo API
 
 ---
 
-## Phase 17 — LangChain Agent
+## Phase 18 — LangChain Agent
 
 Combine the validated Tools.
 
@@ -690,7 +766,7 @@ Combine the validated Tools.
 
 ---
 
-## Phase 18 — Multi-Tool Agent
+## Phase 19 — Multi-Tool Agent
 
 Validate questions requiring one or multiple Tools.
 
@@ -714,7 +790,7 @@ the cancellation policy?
 
 ---
 
-## Phase 19 — Django Application Integration
+## Phase 20 — Django Application Integration
 
 Connect the validated Agentic RAG system to Django.
 
@@ -738,7 +814,7 @@ POST /api/documents/upload/
 
 ---
 
-## Phase 20 — Simple Web Interface
+## Phase 21 — Simple Web Interface
 
 Build only the UI required to demonstrate the system.
 
@@ -754,7 +830,7 @@ Build only the UI required to demonstrate the system.
 
 ---
 
-## Phase 21 — Dynamic Organization & Department
+## Phase 22 — Dynamic Organization & Department
 
 Extend the validated Hotel MVP to support independent RAGs.
 
@@ -795,7 +871,7 @@ pgvector
 
 ---
 
-## Phase 22 — Multi-Tenant RAG Isolation & Permissions
+## Phase 23 — Multi-Tenant RAG Isolation & Permissions
 
 Ensure every Organization/Department/RAG can access only its own knowledge.
 
@@ -841,7 +917,7 @@ Filtered Retriever
 
 ---
 
-## Phase 23 — Dynamic Tools & External Integrations
+## Phase 24 — Dynamic Tools & External Integrations
 
 Make Tool availability configurable per Organization/Department.
 
@@ -868,7 +944,7 @@ Organization B
 
 ---
 
-## Phase 24 — End-to-End Testing
+## Phase 25 — End-to-End Testing
 
 Run the complete system after all major components are integrated.
 
@@ -891,7 +967,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 25 — Final Documentation
+## Phase 26 — Final Documentation
 
 - [ ] Final architecture diagram
 - [ ] Database ERD
@@ -908,7 +984,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 26 — Final Demonstration
+## Phase 27 — Final Demonstration
 
 ### Basic RAG
 

@@ -71,7 +71,7 @@ from statistics import mean, median
 from langchain_core.documents import Document
 
 from rag.ingestion.chunking import split_documents
-from rag.ingestion import load_pdf
+from rag.ingestion.pdf_loader import load_pdf
 from rag.ingestion.section_extraction import extract_sections
 from rag.retrieval.tokenization import (
     get_token_offsets,
