@@ -1,4 +1,4 @@
-from rag.generation.llm import get_structured_llm
+from rag.generation.llm.service import get_llm_provider
 from rag.generation.prompts import build_rag_prompt, build_rag_context
 from rag.core.response_schemas import RAGLLMResponse, RAGResponse
 from rag.generation.source_mapping import build_sources
@@ -128,7 +128,12 @@ def answer_question(
     # LLM generation
     # ---------------------------------------------------------------
 
-    llm = get_structured_llm(
+    llm_provider = get_llm_provider(
+        provider="ollama",
+        model="qwen3:8b",
+    )
+
+    llm = llm_provider.get_structured_llm(
         RAGLLMResponse,
     )
 
