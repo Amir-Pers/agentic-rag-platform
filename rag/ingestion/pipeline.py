@@ -15,6 +15,7 @@ from rag.retrieval.embeddings.service import get_embedding_provider
 from rag.ingestion.pdf_loader import load_pdf
 from rag.ingestion.section_extraction import extract_sections
 from rag.storage.vector_store import store_chunk, get_chunks_by_document_id
+from rag.core.config import EMBEDDING_PROVIDER, EMBEDDING_MODEL
 
 
 def ingest_documents(documents: list[Document]) -> list[int]:
@@ -53,8 +54,8 @@ def ingest_documents(documents: list[Document]) -> list[int]:
     stored_ids = []
 
     embedding_provider = get_embedding_provider(
-        provider="ollama",
-        model="bge-m3",
+        provider=EMBEDDING_PROVIDER,
+        model=EMBEDDING_MODEL,
     )
 
     for chunk_index, chunk in enumerate(chunks):
