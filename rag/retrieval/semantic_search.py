@@ -1,3 +1,5 @@
+from rag.core.config import EMBEDDING_MODEL, EMBEDDING_PROVIDER
+
 from rag.retrieval.embeddings.service import get_embedding_provider
 from rag.storage.vector_store import search_similar_documents
 
@@ -21,8 +23,8 @@ def retrieve_semantic(query: str, top_k: int = 5) -> list[dict]:
         raise ValueError("top_k must be greater than 0")
 
     embedding_provider = get_embedding_provider(
-        provider="ollama",
-        model="bge-m3"
+        provider=EMBEDDING_PROVIDER,
+        model=EMBEDDING_MODEL,
     )
     query_embedding = embedding_provider.embed_text(query)
 

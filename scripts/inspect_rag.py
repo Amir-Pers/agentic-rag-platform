@@ -42,8 +42,8 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
     11: "در هتل داریوش کیش، چه نوع واحدهای اقامتی (اتاق‌ها و سوئیت‌ها) ارائه می‌شود و طراحی معماری آن از چه الگویی پیروی کرده است؟",
 }
 
-QUESTION_ID: int | None = None
-QUESTION_TEXT: str | None = "شرایط ورود و خروج دو هتل درویشی و قصر طلایی مشهد چه تفاوت هایی دارند؟"
+QUESTION_ID: int | None = 3
+QUESTION_TEXT: str | None = None
 
 # Retrieval & Scoring Hyperparameters
 TOP_K: int = 5

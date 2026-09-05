@@ -1,10 +1,12 @@
+from rag.core.config import LLM_MODEL, LLM_PROVIDER
+
 from rag.generation.llm.base import LLMProvider
 from rag.generation.llm.ollama import OllamaLLM
 
 
 def get_llm_provider(
-    provider: str = "ollama",
-    model: str = "qwen3:8b",
+    provider: str = LLM_PROVIDER,
+    model: str = LLM_MODEL,
 ) -> LLMProvider:
     """
     Return the configured LLM provider.

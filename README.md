@@ -588,20 +588,20 @@ Refactor the model layer to support both Ollama and API-based providers while ke
 
 ### Architecture & Abstraction
 
-- [ ] Define provider-independent interfaces for Embedding and LLM
-- [ ] Implement service/factory layers for provider selection
-- [ ] Separate provider implementations from the core RAG pipeline
+- [x] Define provider-independent interfaces for Embedding and LLM
+- [x] Implement service/factory layers for provider selection
+- [x] Separate provider implementations from the core RAG pipeline
 
 ### Embedding
 
-- [ ] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
+- [x] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
 - [ ] Implement API-based embedding support
 - [ ] Add environment-based embedding provider and model configuration
 - [ ] Verify document and query embeddings use the same configured model
 
 ### LLM
 
-- [ ] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
+- [x] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
 - [ ] Implement API-based LLM support
 - [ ] Preserve structured output with `RAGLLMResponse`
 - [ ] Add environment-based LLM provider and model configuration
@@ -614,13 +614,13 @@ Refactor the model layer to support both Ollama and API-based providers while ke
 
 ### Pipeline Integration
 
-- [ ] Remove direct Ollama dependencies from the RAG pipeline
+- [x] Remove direct Ollama dependencies from the RAG pipeline
 - [ ] Verify provider switching requires configuration changes only
 - [ ] Preserve the Phase 13 MVP retrieval configuration
 
 ### Validation
 
-- [ ] Test Ollama Embedding + Ollama LLM
+- [x] Test Ollama Embedding + Ollama LLM
 - [ ] Test API Embedding + API LLM
 - [ ] Test mixed provider configurations
 - [ ] Run end-to-end RAG validation after refactoring
