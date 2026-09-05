@@ -1,5 +1,6 @@
-from rag.storage.database import get_connection
+from rag.core.config import EMBEDDING_DIMENSION
 
+from rag.storage.database import get_connection
 
 CREATE_DOCUMENTS_TABLE = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -12,7 +13,7 @@ CREATE TABLE IF NOT EXISTS documents (
 """
 
 
-CREATE_RAG_CHUNKS_TABLE = """
+CREATE_RAG_CHUNKS_TABLE = f"""
 CREATE TABLE IF NOT EXISTS rag_chunks (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS rag_chunks (
     page INTEGER NOT NULL,
     section VARCHAR(255),
 
-    embedding VECTOR(1024) NOT NULL,
+    embedding VECTOR({EMBEDDING_DIMENSION}) NOT NULL,
 
     search_vector TSVECTOR
         GENERATED ALWAYS AS (

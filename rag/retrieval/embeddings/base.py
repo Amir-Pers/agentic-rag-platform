@@ -12,3 +12,11 @@ class EmbeddingProvider(ABC):
         Generate an embedding for a single text.
         """
         raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def dimension(self) -> int:
+        """
+        Return the embedding dimension produced by this provider.
+        """
+        raise NotImplementedError

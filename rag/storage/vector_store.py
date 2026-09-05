@@ -12,9 +12,7 @@ from langchain_core.documents import Document
 from pgvector import Vector
 
 from rag.storage.database import get_connection
-
-
-EMBEDDING_DIMENSION = 1024
+from rag.core.config import EMBEDDING_DIMENSION
 
 
 def store_chunk(
