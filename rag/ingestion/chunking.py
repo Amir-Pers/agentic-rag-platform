@@ -1,7 +1,7 @@
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from rag.retrieval.tokenization import get_token_offsets
+from rag.retrieval.tokenizers.service import get_tokenizer_provider
 
 
 DEFAULT_CHUNK_SIZE = 320
@@ -52,7 +52,9 @@ def _split_by_tokens(
     if not text.strip():
         return []
 
-    offsets = get_token_offsets(text)
+    tokenizer = get_tokenizer_provider()
+
+    offsets = tokenizer.get_token_offsets(text)
 
     # Ignore special tokens such as CLS/EOS that have no character
     # span in the original text.
