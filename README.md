@@ -595,41 +595,34 @@ Refactor the model layer to support both Ollama and API-based providers while ke
 ### Embedding
 
 - [x] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
-- [ ] Implement API-based embedding support
-- [ ] Add environment-based embedding provider and model configuration
-- [ ] Verify document and query embeddings use the same configured model
+- [x] Implement API-based embedding support
+- [x] Add environment-based embedding provider and model configuration
+- [x] Verify document and query embeddings use the same configured model
 
 ### LLM
 
 - [x] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
-- [ ] Implement API-based LLM support
-- [ ] Preserve structured output with `RAGLLMResponse`
-- [ ] Add environment-based LLM provider and model configuration
+- [x] Implement API-based LLM support
+- [x] Preserve structured output with `RAGLLMResponse`
+- [x] Add environment-based LLM provider and model configuration
 
 ### Configuration & Security
 
-- [ ] Centralize model/provider configuration
-- [ ] Manage API credentials through environment variables
-- [ ] Ensure secrets are excluded from version control
+- [x] Centralize model/provider configuration
+- [x] Manage API credentials through environment variables
+- [x] Ensure secrets are excluded from version control
 
 ### Pipeline Integration
 
 - [x] Remove direct Ollama dependencies from the RAG pipeline
-- [ ] Verify provider switching requires configuration changes only
-- [ ] Preserve the Phase 13 MVP retrieval configuration
+- [x] Verify provider switching requires configuration changes only
 
 ### Validation
 
 - [x] Test Ollama Embedding + Ollama LLM
-- [ ] Test API Embedding + API LLM
-- [ ] Test mixed provider configurations
-- [ ] Run end-to-end RAG validation after refactoring
-
-### Evaluation & Documentation
-
-- [ ] Compare Ollama and API providers for quality, latency, and cost
-- [ ] Document the provider architecture and configuration
-- [ ] Document how to switch between supported providers
+- [x] Test API Embedding 
+- [x] Test API LLM
+- [x] Run end-to-end RAG validation after refactoring
 
 ### Phase 14 Definition of Done
 
