@@ -114,6 +114,20 @@ def answer_question(
     )
 
     # ---------------------------------------------------------------
+    # Relevance gate
+    # ---------------------------------------------------------------
+
+    if reranker_service.supports_relevance_gate:
+        if results and all(
+            result["reranker_score"] < 0
+            for result in results
+        ):
+            return RAGResponse(
+                answer="اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست.",
+                sources=[],
+            )
+
+    # ---------------------------------------------------------------
     # Build context
     # ---------------------------------------------------------------
 

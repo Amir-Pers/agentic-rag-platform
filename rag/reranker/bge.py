@@ -19,6 +19,10 @@ class BGEReranker(BaseReranker):
         self.client = client
         self.model = model
 
+    @property
+    def supports_relevance_gate(self) -> bool:
+        return True
+
     def rerank(
         self,
         query: str,

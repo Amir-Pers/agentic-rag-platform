@@ -10,6 +10,16 @@ class BaseReranker(ABC):
     ordered by reranker relevance.
     """
 
+    @property
+    @abstractmethod
+    def supports_relevance_gate(self) -> bool:
+        """
+        Whether this reranker provides a score suitable for
+        relevance gating.
+        """
+        raise NotImplementedError
+
+
     @abstractmethod
     def rerank(
         self,

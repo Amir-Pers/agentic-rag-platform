@@ -8,6 +8,10 @@ class NoOpReranker(BaseReranker):
     Candidates are returned in their existing order.
     """
 
+    @property
+    def supports_relevance_gate(self) -> bool:
+        return False
+
     def rerank(
         self,
         query: str,
