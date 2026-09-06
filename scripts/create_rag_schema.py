@@ -15,12 +15,12 @@ Run with:
     python -m scripts.create_rag_schema
 """
 
-from rag.storage.database import get_connection
+from rag.storage.database import get_bootstrap_connection
 from rag.storage.schema import create_schema
 
 
 def enable_pgvector() -> None:
-    with get_connection(register_pgvector=False) as connection:
+    with get_bootstrap_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
                 "CREATE EXTENSION IF NOT EXISTS vector;"

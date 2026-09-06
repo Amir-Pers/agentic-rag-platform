@@ -58,6 +58,13 @@ USING GIN(search_vector);
 """
 
 
+CREATE_EMBEDDING_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_rag_chunks_embedding_hnsw
+ON rag_chunks
+USING hnsw (embedding vector_cosine_ops);
+"""
+
+
 def create_schema():
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -65,5 +72,6 @@ def create_schema():
             cursor.execute(CREATE_RAG_CHUNKS_TABLE)
             cursor.execute(CREATE_DOCUMENT_ID_INDEX)
             cursor.execute(CREATE_SEARCH_VECTOR_INDEX)
+            cursor.execute(CREATE_EMBEDDING_INDEX)
 
         connection.commit()
