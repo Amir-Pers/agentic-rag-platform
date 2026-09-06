@@ -372,3 +372,26 @@ def get_all_chunks() -> list[dict]:
         }
         for row in rows
     ]
+
+
+def get_chunks_version() -> tuple[int, int]:
+    """
+    Return a lightweight fingerprint of the chunk corpus state.
+
+    Used to detect whether an in-memory BM25 index is stale,
+    without loading the full corpus. Changes whenever chunks
+    are inserted or deleted.
+
+    Returns:
+        A (count, max_id) tuple.
+    """
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT COUNT(*), COALESCE(MAX(id), 0) FROM rag_chunks;"
+            )
+
+            row = cursor.fetchone()
+
+    return (row[0], row[1])

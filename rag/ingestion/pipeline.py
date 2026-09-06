@@ -6,7 +6,7 @@ section extraction, chunking, embedding, and vector storage.
 """
 
 from pathlib import Path
-
+from rag.retrieval.bm25_manager import invalidate_bm25_index
 from langchain_core.documents import Document
 
 from rag.ingestion.chunking import split_documents
@@ -70,6 +70,9 @@ def ingest_documents(documents: list[Document]) -> list[int]:
         )
 
         stored_ids.append(chunk_id)
+
+    if stored_ids:
+        invalidate_bm25_index()
 
     return stored_ids
 
