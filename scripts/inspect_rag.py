@@ -152,10 +152,10 @@ def run_inspection() -> None:
         reranker=RERANKER_ENGINE,
     )
 
-    output_lines.append("\n[Step 3: Generated Answer]")
+    output_lines.append("\n[Step 1: Generated Answer]")
     output_lines.append(response.answer)
 
-    output_lines.append("\n[Step 4: Mapped Sources]")
+    output_lines.append("\n[Step 2: Mapped Sources]")
     if response.sources:
         for idx, src in enumerate(response.sources):
             output_lines.append(
@@ -178,7 +178,7 @@ def run_inspection() -> None:
         keyword_weight=KEYWORD_WEIGHT,
     )
 
-    output_lines.append(f"\n[Step 1: Hybrid Retrieval Candidates ({len(candidates)} Chunks)]")
+    output_lines.append(f"\n[Step 3: Hybrid Retrieval Candidates ({len(candidates)} Chunks)]")
     for idx, candidate in enumerate(candidates):
         output_lines.append(_format_chunk_output(idx, candidate, show_reranker_score=False))
 
@@ -190,7 +190,7 @@ def run_inspection() -> None:
         top_k=TOP_K,
     )
 
-    output_lines.append(f"\n[Step 2: Final Top-{TOP_K} Reranked Chunks]")
+    output_lines.append(f"\n[Step 4: Final Top-{TOP_K} Reranked Chunks]")
     for idx, result in enumerate(ranked_results):
         output_lines.append(_format_chunk_output(idx, result, show_reranker_score=True))
 

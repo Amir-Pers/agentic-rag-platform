@@ -1,19 +1,29 @@
+from rag.core.config import (
+    RERANKER_MODEL,
+    RERANKER_PROVIDER,
+)
+
 from rag.reranker.base import BaseReranker
 from rag.reranker.bge import BGEReranker
 from rag.reranker.jina import JinaReranker
 from rag.reranker.llama_cpp import LlamaCppClient
 from rag.reranker.none import NoOpReranker
+from rag.reranker.openai_compatible import (
+    OpenAICompatibleReranker,
+    OpenAICompatibleRerankerClient,
+)
 
 
 SUPPORTED_RERANKERS = {
     "bge",
     "jina",
+    "api",
     "none",
 }
 
 
 def get_reranker(
-    engine: str = "none",
+    engine: str = RERANKER_PROVIDER,
 ) -> BaseReranker:
     """
     Create and return the configured reranker.
@@ -22,6 +32,7 @@ def get_reranker(
 
         - bge
         - jina
+        - api
         - none
 
     Args:
@@ -61,5 +72,17 @@ def get_reranker(
         )
 
         return JinaReranker(
-            client=client
+            client=client,
         )
+
+    if engine == "api":
+        client = OpenAICompatibleRerankerClient()
+
+        return OpenAICompatibleReranker(
+            client=client,
+            model=RERANKER_MODEL,
+        )
+
+    raise ValueError(
+        f"Unsupported reranker engine: {engine}"
+    )
