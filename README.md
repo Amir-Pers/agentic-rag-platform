@@ -586,68 +586,149 @@ LLM: Qwen3-8B
 
 Refactor the model layer to support both Ollama and API-based providers while keeping the core RAG pipeline provider-independent.
 
-### Architecture & Abstraction
+## Architecture & Abstraction
 
-- [x] Define provider-independent interfaces for Embedding and LLM
-- [x] Implement service/factory layers for provider selection
-- [x] Separate provider implementations from the core RAG pipeline
+* [x] Define provider-independent interfaces for Embedding and LLM
+* [x] Define provider-independent interfaces for Reranker and Grounding
+* [x] Implement service/factory layers for provider selection
+* [x] Separate provider implementations from the core RAG pipeline
 
-### Embedding
+## Embedding
 
-- [x] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
-- [x] Implement API-based embedding support
-- [x] Add environment-based embedding provider and model configuration
-- [x] Verify document and query embeddings use the same configured model
+* [x] Move the existing BGE-M3/Ollama embedding implementation behind the new abstraction
+* [x] Implement API-based embedding support
+* [x] Add environment-based embedding provider and model configuration
+* [x] Verify document and query embeddings use the same configured model
 
-### LLM
+## LLM
 
-- [x] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
-- [x] Implement API-based LLM support
-- [x] Preserve structured output with `RAGLLMResponse`
-- [x] Add environment-based LLM provider and model configuration
+* [x] Move the existing Qwen3-8B/Ollama implementation behind the new abstraction
+* [x] Implement API-based LLM support
+* [x] Preserve structured output with `RAGLLMResponse`
+* [x] Add environment-based LLM provider and model configuration
 
-### Configuration & Security
+## Reranker
 
-- [x] Centralize model/provider configuration
-- [x] Manage API credentials through environment variables
-- [x] Ensure secrets are excluded from version control
+* [x] Define provider-independent reranker interface
+* [x] Move existing BGE/Jina llama.cpp rerankers behind the abstraction
+* [x] Preserve NoOp reranker support
+* [x] Implement OpenAI-compatible API reranker support
+* [x] Add environment-based reranker provider and model configuration
+* [x] Preserve relevance scoring for the relevance gate
+* [x] Verify API reranker integration with the existing RAG pipeline
+* [x] Preserve backward compatibility for existing BGE/Jina/NoOp reranker configurations
 
-### Pipeline Integration
+## Grounding
 
-- [x] Remove direct Ollama dependencies from the RAG pipeline
-- [x] Verify provider switching requires configuration changes only
+* [x] Define provider-independent grounding interface
+* [x] Move existing LLM-based grounding behind the abstraction
+* [x] Implement OpenAI-compatible API grounding support
+* [x] Add environment-based grounding provider and model configuration
+* [x] Preserve structured output with `RAGGroundingResult`
+* [x] Verify API grounding integration with the existing RAG pipeline
+* [x] Preserve grounding behavior when enabled/disabled
 
-### Validation
+## Configuration & Security
 
-- [x] Test Ollama Embedding + Ollama LLM
-- [x] Test API Embedding 
-- [x] Test API LLM
-- [x] Run end-to-end RAG validation after refactoring
+* [x] Centralize model/provider configuration
+* [x] Add provider/model configuration for Reranker and Grounding
+* [x] Manage API credentials through environment variables
+* [x] Ensure secrets are excluded from version control
 
-### Phase 14 Definition of Done
+## Pipeline Integration
 
-The RAG pipeline is provider-independent and supports configurable Ollama and API-based Embedding and LLM providers.
+* [x] Remove direct Ollama dependencies from the RAG pipeline
+* [x] Integrate provider-independent Reranker selection
+* [x] Integrate provider-independent Grounding selection
+* [x] Preserve the Layer-1 reranker relevance gate
+* [x] Preserve the Layer-2 grounding validation
+* [x] Verify provider switching requires configuration changes only
+* [x] Verify existing evaluation scripts continue to work without modification
+
+## Validation
+
+* [x] Test Ollama Embedding + Ollama LLM
+* [x] Test API Embedding
+* [x] Test API LLM
+* [x] Test local BGE/Jina Reranker
+* [x] Test API Reranker
+* [x] Test Ollama Grounding
+* [x] Test API Grounding
+* [x] Run end-to-end RAG validation after refactoring
+* [x] Validate relevance gate with reranker providers
+* [x] Validate grounding rejection of unsupported answers
+
+## Phase 14 Definition of Done
+
+The RAG pipeline is provider-independent and supports configurable Ollama and API-based providers for:
+
+* Embedding
+* LLM
+* Reranker
+* Grounding
+
+The architecture separates provider implementations from the core RAG pipeline and allows providers to be switched through configuration without modifying the pipeline itself.
 
 Final architecture:
 
-                 ┌───────────────────┐
-                 │    RAG Pipeline   │
-                 └─────────┬─────────┘
-                           │
-              ┌────────────┴────────────┐
-              │                         │
-      ┌───────▼────────┐       ┌────────▼───────┐
-      │ Embedding      │       │ LLM            │
-      │ Abstraction    │       │ Abstraction    │
-      └───────┬────────┘       └────────┬───────┘
-              │                         │
-        ┌─────┴─────┐             ┌─────┴─────┐
-        │           │             │           │
-      Ollama       API          Ollama       API
-        │           │             │           │
-      BGE-M3      API Model    Qwen3-8B    API Model
+```text
+                         ┌───────────────────────┐
+                         │     RAG Pipeline      │
+                         └───────────┬───────────┘
+                                     │
+              ┌──────────────────────┼──────────────────────┐
+              │                      │                      │
+      ┌───────▼────────┐    ┌────────▼───────┐    ┌───────▼────────┐
+      │   Embedding    │    │   Reranker     │    │      LLM       │
+      │  Abstraction   │    │  Abstraction   │    │  Abstraction   │
+      └───────┬────────┘    └────────┬───────┘    └────────┬───────┘
+              │                      │                      │
+        ┌─────┴─────┐          ┌─────┼─────┐          ┌─────┴─────┐
+        │           │          │     │     │          │           │
+      Ollama       API        BGE   Jina   API      Ollama       API
+        │           │          │     │     │          │           │
+      BGE-M3     API Model   GGUF  GGUF  API       Qwen3-8B    API Model
 
-Provider switching should require configuration changes only, without modifying the core RAG pipeline.
+
+                         ┌───────────────────────┐
+                         │      Grounding        │
+                         │     Abstraction       │
+                         └───────────┬───────────┘
+                                     │
+                              ┌──────┴──────┐
+                              │             │
+                            Ollama         API
+                              │             │
+                         LLM-based       API Model
+                         Validator       Validator
+```
+
+Security and reliability layers remain provider-independent:
+
+```text
+User Query
+    │
+    ▼
+Hybrid Retrieval
+    │
+    ▼
+Reranker
+    │
+    ▼
+Layer 1 — Relevance Gate
+    │
+    ▼
+LLM Generation
+    │
+    ▼
+Layer 2 — Grounding Validation
+    │
+    ▼
+Final RAG Response
+```
+
+## Provider switching should require configuration changes only, without modifying the core RAG pipeline.
+
 
 ---
 
