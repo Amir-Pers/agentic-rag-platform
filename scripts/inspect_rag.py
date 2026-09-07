@@ -30,7 +30,7 @@ from rag.retrieval.hybrid_search import retrieve_hybrid
 
 SUGGESTION_QUESTIONS: dict[int, str] = {
     1: "هتل اسپیناس پالاس در چه منطقه‌ای از تهران واقع شده است؟",
-    2: "تعداد طبقات و کل اتاق‌های هتل اسپیناس پالاس تهران چقدر است؟",
+    2: "شرایط لغو رزرو بین دو هتل عباسی و فور سیزنز باکو رو با هم مقایسه کن",
     3: "کدام هتل‌ها در شهرهای ساحلی واقع شده‌اند و خدمات مجموعه ورزشی آبی ارائه می‌دهند؟",
     4: "آیا در هتل قصر طلایی مشهد، سرویس صبحانه برای تمامی مهمانان ثبت‌شده در رزرو رایگان است؟ ساعت سرو صبحانه در این هتل چگونه است؟",
     5: "بر اساس بخش «موقعیت مکانی»، هتل عباسی اصفهان چه فاصله‌ای تا میدان نقش جهان دارد؟",
@@ -47,7 +47,7 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
         "و سپس با دانش خودت توضیح بده چرا صدا نمی‌تواند در خلأ منتشر شود."
 }
 
-QUESTION_ID: int | None = 12
+QUESTION_ID: int | None = 2
 QUESTION_TEXT: str | None = None
 
 # Retrieval & Scoring Hyperparameters
@@ -60,7 +60,7 @@ KEYWORD_ENGINE: str = "bm25"  # Supported: "bm25", "fts"
 SEMANTIC_WEIGHT: float = 0.8
 KEYWORD_WEIGHT: float = 0.2
 
-RERANKER_ENGINE: str = "jina"  # Supported: "none", "bge", "jina"
+RERANKER_ENGINE: str = "bge"  # Supported: "none", "bge", "jina"
 
 # Output Directory Setup
 OUTPUT_DIR = Path(__file__).parent / "output" / "test_pipeline"

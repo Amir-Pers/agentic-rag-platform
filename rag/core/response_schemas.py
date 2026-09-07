@@ -21,6 +21,19 @@ class RAGLLMResponse(BaseModel):
     )
 
 
+class RAGGroundingResult(BaseModel):
+    """
+    Structured result returned by the grounding validator.
+    """
+
+    grounded: bool = Field(
+        description=(
+            "Whether the generated answer is fully supported "
+            "by the provided context."
+        )
+    )
+
+
 class RAGSource(BaseModel):
     """
     Source metadata associated with a retrieved RAG chunk.

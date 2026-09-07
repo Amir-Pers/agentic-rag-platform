@@ -1,11 +1,22 @@
-from rag.core.config import LLM_MODEL, LLM_PROVIDER
+from rag.core.config import (
+    GROUNDING_ENABLED,
+    LLM_MODEL,
+    LLM_PROVIDER,
+)
 
 from rag.generation.llm.service import get_llm_provider
-from rag.generation.prompts import build_rag_prompt, build_rag_context
+from rag.generation.prompts import build_rag_prompt,build_rag_context
 from rag.core.response_schemas import RAGLLMResponse, RAGResponse
 from rag.generation.source_mapping import build_sources
 from rag.retrieval.hybrid_search import retrieve_hybrid
 from rag.reranker.service import get_reranker
+from rag.grounding.service import get_grounding_provider
+from rag.grounding.utils import strip_refusal_sentences
+
+
+NOT_FOUND_MESSAGE = (
+    "اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست."
+)
 
 
 def answer_question(
@@ -36,6 +47,10 @@ def answer_question(
         Context Building
           ↓
         LLM
+          ↓
+        Answer Post-Processing
+          ↓
+        Grounding
           ↓
         Source Mapping
           ↓
@@ -123,7 +138,7 @@ def answer_question(
             for result in results
         ):
             return RAGResponse(
-                answer="اطلاعات کافی برای پاسخ به این سؤال در اسناد موجود نیست.",
+                answer=NOT_FOUND_MESSAGE,
                 sources=[],
             )
 
@@ -154,6 +169,28 @@ def answer_question(
     )
 
     llm_response = llm.invoke(prompt)
+
+    # ---------------------------------------------------------------
+    # Answer grounding
+    # ---------------------------------------------------------------
+
+    if GROUNDING_ENABLED:
+        clean_answer = strip_refusal_sentences(llm_response.answer)
+
+        if clean_answer:
+            grounding_provider = get_grounding_provider()
+
+            grounding_result = grounding_provider.validate(
+                question=question,
+                context=context,
+                answer=clean_answer,
+            )
+
+            if not grounding_result.grounded:
+                return RAGResponse(
+                    answer=NOT_FOUND_MESSAGE,
+                    sources=[],
+                )
 
     # ---------------------------------------------------------------
     # Source mapping

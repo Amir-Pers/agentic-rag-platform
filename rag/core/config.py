@@ -37,3 +37,9 @@ LLM_API_KEY = env(
     "LLM_API_KEY",
     default="",
 )
+
+# Grounding layer after LLM answer
+GROUNDING_ENABLED = env.bool(
+    "GROUNDING_ENABLED",
+    default=True,
+)
