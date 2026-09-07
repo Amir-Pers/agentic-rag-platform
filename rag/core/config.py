@@ -38,8 +38,29 @@ LLM_API_KEY = env(
     default="",
 )
 
-# Grounding layer after LLM answer
+
+# Grounding 
 GROUNDING_ENABLED = env.bool(
     "GROUNDING_ENABLED",
     default=True,
+)
+
+GROUNDING_PROVIDER = env(
+    "GROUNDING_PROVIDER",
+    default="ollama",
+)
+
+GROUNDING_MODEL = env(
+    "GROUNDING_MODEL",
+    default="qwen3:8b",
+)
+
+GROUNDING_API_BASE_URL = env(
+    "GROUNDING_API_BASE_URL",
+    default="",
+)
+
+GROUNDING_API_KEY = env(
+    "GROUNDING_API_KEY",
+    default="",
 )

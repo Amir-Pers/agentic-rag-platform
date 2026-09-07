@@ -9,14 +9,18 @@ This test suite verifies:
 4. Rejection of partially unsupported answers.
 5. Validation of required grounding inputs.
 
-LLM-based tests use the currently configured LLM provider and model.
+LLM-based tests use the currently configured grounding provider
+and model.
+
+Run with:
+    python -m unittest rag.tests.phase14.test_grounding -v
 """
 
 
 import unittest
 
 from rag.core.response_schemas import RAGGroundingResult
-from rag.grounding.llm import LLMGroundingProvider
+from rag.grounding.service import get_grounding_provider
 from rag.grounding.utils import (
     NOT_FOUND_MESSAGE,
     strip_refusal_sentences,
@@ -103,11 +107,11 @@ class TestGroundingUtils(unittest.TestCase):
         )
 
 
-class TestLLMGroundingProvider(unittest.TestCase):
+class TestGroundingProvider(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.provider = LLMGroundingProvider()
+        cls.provider = get_grounding_provider()
 
     def test_grounded_answer(self):
         result = self.provider.validate(

@@ -1,4 +1,4 @@
-from rag.core.config import LLM_MODEL, LLM_PROVIDER
+from rag.core.config import GROUNDING_MODEL, GROUNDING_PROVIDER
 from rag.grounding.prompts import GROUNDING_PROMPT_TEMPLATE
 from rag.core.response_schemas import RAGGroundingResult
 from rag.generation.llm.service import get_llm_provider
@@ -14,8 +14,8 @@ class LLMGroundingProvider(GroundingProvider):
 
     def __init__(
         self,
-        provider: str = LLM_PROVIDER,
-        model: str = LLM_MODEL,
+        provider: str = GROUNDING_PROVIDER,
+        model: str = GROUNDING_MODEL,
     ) -> None:
         self._llm_provider = get_llm_provider(
             provider=provider,
