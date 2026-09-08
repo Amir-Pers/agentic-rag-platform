@@ -46,9 +46,10 @@ rag/tests/phase12/output/
 rag/tests/phase13/output/
 rag/tests/phase14/output/
 
+database/tests/phase15/output
+
 # Scrpits Output
 scripts/output
-scripts/data
 
 # Tokenizer assets
 rag/retrieval/tokenizer_assets/*

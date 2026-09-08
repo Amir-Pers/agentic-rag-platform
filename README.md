@@ -744,17 +744,18 @@ SQL Tool
 PostgreSQL
 ```
 
+- [x] implement database connection
+- [x] Validate database access
 - [ ] Create SQL Tool
 - [ ] Connect Tool to PostgreSQL
-- [ ] Implement Hotel queries
-- [ ] Implement Room queries
-- [ ] Implement Booking queries
-- [ ] Implement Customer queries
+- [x] Implement Hotel queries
+- [x] Implement Room queries
+- [x] Implement Booking queries
+- [x] Implement Customer queries
 - [ ] Test Tool independently
 - [ ] Handle invalid queries safely
 - [ ] Restrict allowed database operations
-- [ ] Add query/result limits where appropriate
-- [ ] Validate database access
+- [x] Add query/result limits where appropriate
 
 ---
 

@@ -1,0 +1,61 @@
+import atexit
+import os
+
+from psycopg_pool import ConnectionPool
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+_pool: ConnectionPool | None = None
+
+
+def _build_conninfo() -> str:
+    return (
+        f"dbname={os.environ['POSTGRES_DB']} "
+        f"user={os.environ['POSTGRES_USER']} "
+        f"password={os.environ['POSTGRES_PASSWORD']} "
+        f"host={os.environ['POSTGRES_HOST']} "
+        f"port={os.environ.get('POSTGRES_PORT', '5432')}"
+    )
+
+
+def _get_pool() -> ConnectionPool:
+    global _pool
+
+    if _pool is None:
+        _pool = ConnectionPool(
+            conninfo=_build_conninfo(),
+            min_size=1,
+            max_size=10,
+            open=True,
+        )
+
+        atexit.register(_pool.close)
+
+    return _pool
+
+
+def get_connection():
+    """
+    Return a connection from the shared PostgreSQL pool.
+
+    Usage:
+
+        with get_connection() as connection:
+            ...
+    """
+    return _get_pool().connection()
+
+
+def close_pool() -> None:
+    """
+    Close the PostgreSQL connection pool.
+
+    Normally this is handled automatically at process exit.
+    """
+    global _pool
+
+    if _pool is not None:
+        _pool.close()
+        _pool = None
