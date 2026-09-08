@@ -775,12 +775,12 @@ pgvector
 Hotel Documents
 ```
 
-- [ ] Create RAG Tool
-- [ ] Connect Tool to the validated Retriever
-- [ ] Return relevant context
-- [ ] Return source information
-- [ ] Handle unavailable information
-- [ ] Test Tool independently
+- [x] Create RAG Tool
+- [x] Connect Tool to the validated Retriever
+- [x] Return relevant context
+- [x] Return source information
+- [x] Handle unavailable information
+- [x] Test Tool independently
 
 Example:
 
