@@ -746,15 +746,15 @@ PostgreSQL
 
 - [x] implement database connection
 - [x] Validate database access
-- [ ] Create SQL Tool
-- [ ] Connect Tool to PostgreSQL
+- [x] Create SQL Tool
+- [x] Connect Tool to PostgreSQL
 - [x] Implement Hotel queries
 - [x] Implement Room queries
 - [x] Implement Booking queries
 - [x] Implement Customer queries
-- [ ] Test Tool independently
-- [ ] Handle invalid queries safely
-- [ ] Restrict allowed database operations
+- [x] Test Tool independently
+- [x] Handle invalid queries safely
+- [x] Restrict allowed database operations
 - [x] Add query/result limits where appropriate
 
 ---
