@@ -64,6 +64,7 @@ def get_forecast(
             "weather_code,"
             "temperature_2m_max,"
             "temperature_2m_min,"
+            "precipitation_sum,"
             "precipitation_probability_max"
         ),
         "forecast_days": forecast_days,

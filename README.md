@@ -831,11 +831,11 @@ Combine the validated Tools.
 
 - [x] Create LangChain Agent
 - [x] Register SQL Tool
-- [ ] Register RAG Tool
-- [ ] Register Weather Tool
-- [ ] Define clear Tool descriptions
-- [ ] Test Tool selection
-- [ ] Test Agent responses
+- [x] Register RAG Tool
+- [x] Register Weather Tool
+- [x] Define clear Tool descriptions
+- [x] Test Tool selection
+- [x] Test Agent responses
 - [ ] Test Tool errors
 - [ ] Test Agent fallback behavior
 
