@@ -7,6 +7,54 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 MAX_TEXT_LENGTH = 255
 
 
+CITY_ALIASES = {
+    "tehran": "تهران",
+    "تهران": "تهران",
+
+    "mashhad": "مشهد",
+    "مشهد": "مشهد",
+
+    "isfahan": "اصفهان",
+    "esfahan": "اصفهان",
+    "اصفهان": "اصفهان",
+
+    "shiraz": "شیراز",
+    "شیراز": "شیراز",
+
+    "tabriz": "تبریز",
+    "تبریز": "تبریز",
+
+    "istanbul": "استانبول",
+    "استانبول": "استانبول",
+
+    "baku": "باکو",
+    "باکو": "باکو",
+}
+
+
+def normalize_city(value: str | None) -> str | None:
+    """
+    Normalize a city name to the canonical form used by the database.
+
+    Known English city names are converted to their Persian database values.
+    Unknown cities are only whitespace-normalized and returned unchanged.
+    """
+    if value is None:
+        return None
+
+    value = value.strip()
+
+    if value == "":
+        raise ValueError("value cannot be empty.")
+
+    normalized = " ".join(value.split())
+
+    return CITY_ALIASES.get(
+        normalized.casefold(),
+        normalized,
+    )
+
+
 class SearchHotelsInput(BaseModel):
     """
     Input schema for searching hotels.
@@ -28,12 +76,17 @@ class SearchHotelsInput(BaseModel):
         le=7,
     )
 
-    @field_validator("name", "city")
+    @field_validator("name")
     @classmethod
-    def validate_text(cls, value: str | None) -> str | None:
+    def validate_name(cls, value: str | None) -> str | None:
         if value == "":
             raise ValueError("value cannot be empty.")
         return value
+
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value: str | None) -> str | None:
+        return normalize_city(value)
 
 
 class SearchRoomsInput(BaseModel):
@@ -60,12 +113,17 @@ class SearchRoomsInput(BaseModel):
         ge=0,
     )
 
-    @field_validator("hotel_name", "city")
+    @field_validator("hotel_name")
     @classmethod
-    def validate_text(cls, value: str | None) -> str | None:
+    def validate_hotel_name(cls, value: str | None) -> str | None:
         if value == "":
             raise ValueError("value cannot be empty.")
         return value
+
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value: str | None) -> str | None:
+        return normalize_city(value)
 
     @field_validator("max_price")
     @classmethod
@@ -107,12 +165,17 @@ class CheckRoomAvailabilityInput(BaseModel):
         gt=0,
     )
 
-    @field_validator("hotel_name", "city")
+    @field_validator("hotel_name")
     @classmethod
-    def validate_text(cls, value: str | None) -> str | None:
+    def validate_hotel_name(cls, value: str | None) -> str | None:
         if value == "":
             raise ValueError("value cannot be empty.")
         return value
+
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value: str | None) -> str | None:
+        return normalize_city(value)
 
     @model_validator(mode="after")
     def validate_date_range(self):

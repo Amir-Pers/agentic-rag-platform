@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import unittest
 from unittest.mock import patch
+from agent.tools.sql_tools import SQL_TOOLS
 
 
 class AgentCoreTests(unittest.TestCase):
@@ -36,7 +37,7 @@ class AgentCoreTests(unittest.TestCase):
         kwargs = mock_create_agent.call_args.kwargs
 
         self.assertIs(kwargs["model"], mock_llm)
-        self.assertEqual(kwargs["tools"], [])
+        self.assertEqual(kwargs["tools"], SQL_TOOLS)
         self.assertIn(
             "hotel assistant",
             kwargs["system_prompt"],

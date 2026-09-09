@@ -830,7 +830,7 @@ Combine the validated Tools.
 ```
 
 - [x] Create LangChain Agent
-- [ ] Register SQL Tool
+- [x] Register SQL Tool
 - [ ] Register RAG Tool
 - [ ] Register Weather Tool
 - [ ] Define clear Tool descriptions

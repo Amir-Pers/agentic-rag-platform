@@ -3,6 +3,7 @@ from __future__ import annotations
 from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
 
+from agent.tools.sql_tools import SQL_TOOLS
 from agent.prompts import HOTEL_AGENT_SYSTEM_PROMPT
 from agent.config import (
     AGENT_LLM_MODEL,
@@ -27,6 +28,6 @@ def create_hotel_agent():
 
     return create_agent(
         model=llm,
-        tools=[],
+        tools=SQL_TOOLS,
         system_prompt=HOTEL_AGENT_SYSTEM_PROMPT,
     )
