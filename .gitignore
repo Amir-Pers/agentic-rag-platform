@@ -51,6 +51,9 @@ database/tests/phase15/output
 tools/tests/phase16/output
 tools/tests/phase17/output
 
+agent/tests/phase18/output
+
+
 # Scrpits Output
 scripts/output
 
