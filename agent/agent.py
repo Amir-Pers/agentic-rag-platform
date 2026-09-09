@@ -1,0 +1,32 @@
+from __future__ import annotations
+
+from langchain.agents import create_agent
+from langchain_ollama import ChatOllama
+
+from agent.prompts import HOTEL_AGENT_SYSTEM_PROMPT
+from agent.config import (
+    AGENT_LLM_MODEL,
+    AGENT_LLM_PROVIDER,
+)
+
+
+def create_hotel_agent():
+    """
+    Create the hotel LangChain agent.
+    """
+
+    if AGENT_LLM_PROVIDER != "ollama":
+        raise ValueError(
+            f"Unsupported agent LLM provider: "
+            f"{AGENT_LLM_PROVIDER}"
+        )
+
+    llm = ChatOllama(
+        model=AGENT_LLM_MODEL,
+    )
+
+    return create_agent(
+        model=llm,
+        tools=[],
+        system_prompt=HOTEL_AGENT_SYSTEM_PROMPT,
+    )
