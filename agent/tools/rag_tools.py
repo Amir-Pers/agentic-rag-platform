@@ -15,7 +15,7 @@ def search_hotel_knowledge_tool(
     keyword_engine: str = "bm25",
     semantic_weight: float = 0.8,
     keyword_weight: float = 0.2,
-    reranker: str = "none",
+    reranker: str = "bge",
 ) -> str:
     """Search the hotel's knowledge base for factual information.
 

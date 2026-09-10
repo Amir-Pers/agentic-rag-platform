@@ -47,6 +47,7 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
     5: (
         "امروز هوای تهران چطور است و "
         "چه هتل‌هایی در تهران داریم؟"
+        "هر کدوم چه امکاناتی دارند؟"
     ),
     6: (
         "قوانین کنسلی هتل قصر طلایی چیست و "
@@ -91,8 +92,8 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
 # Question Selection
 # -----------------------------------------------------------------------------
 
-QUESTION_ID: int | None = 16
-QUESTION_TEXT: str | None = None
+QUESTION_ID: int | None = None
+QUESTION_TEXT: str | None = "هتل اسپیناس پالاس چند طبقه و اتاق دارد؟"
 
 
 def print_questions() -> None:
