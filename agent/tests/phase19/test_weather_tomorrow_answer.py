@@ -8,6 +8,9 @@ from agent.agent import create_hotel_agent
 
 QUESTION = "فردا هوای مشهد چطور است؟"
 
+EXPECTED_TOMORROW_GREGORIAN = "2026-09-11"
+EXPECTED_TOMORROW_PERSIAN = "1405/06/20"
+
 
 def main():
     agent = create_hotel_agent()
@@ -24,7 +27,6 @@ def main():
     )
 
     messages = result["messages"]
-
     final_answer = messages[-1].content
 
     print("=" * 60)
@@ -36,18 +38,21 @@ def main():
 
     assert final_answer, "Final answer is empty."
 
-    # The tool returns two days:
+    # The weather tool receives two days:
     # today:    2026-09-10
     # tomorrow: 2026-09-11
     #
-    # The answer must use tomorrow's data.
-    assert "2026-09-11" in final_answer or "۱۱" in final_answer, (
-        "Final answer does not clearly refer to tomorrow's date."
+    # The formatter uses fa-IR by default, so the final answer
+    # should refer to tomorrow using the Persian calendar.
+    assert EXPECTED_TOMORROW_PERSIAN in final_answer, (
+        f"Final answer does not contain the expected Persian date: "
+        f"{EXPECTED_TOMORROW_PERSIAN}"
     )
 
-    # Today's date must not be presented as tomorrow.
-    assert "۱۰ میلادی" not in final_answer, (
-        "Final answer incorrectly identifies September 10 as tomorrow."
+    # The Gregorian date should not be presented as the final
+    # user-facing date in the Persian answer.
+    assert EXPECTED_TOMORROW_GREGORIAN not in final_answer, (
+        "Final answer still contains the Gregorian tomorrow date."
     )
 
     print("\nPASS")

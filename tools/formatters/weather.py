@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from tools.formatters.dates import format_date
 from tools.schemas import WeatherResult
 
 
-def format_weather(result: WeatherResult) -> str:
+def format_weather(
+    result: WeatherResult,
+    locale: str = "fa-IR",
+) -> str:
     lines = [
         "نتایج آب‌وهوا:",
         f"شهر: {result.city}",
@@ -17,10 +21,15 @@ def format_weather(result: WeatherResult) -> str:
         "پیش‌بینی:",
     ]
 
-    for i, date in enumerate(result.daily.time):
+    for i, date_value in enumerate(result.daily.time):
+        formatted_date = format_date(
+            date_value,
+            locale=locale,
+        )
+
         lines.extend(
             [
-                f"  تاریخ: {date}",
+                f"  تاریخ: {formatted_date}",
                 f"    حداقل دما: {result.daily.temperature_2m_min[i]}",
                 f"    حداکثر دما: {result.daily.temperature_2m_max[i]}",
                 f"    میزان بارش: {result.daily.precipitation_sum[i]}",

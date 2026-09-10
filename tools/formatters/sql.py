@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from tools.formatters.dates import format_date
 from tools.schemas import (
     AvailabilityResult,
     BookingResult,
@@ -94,6 +95,7 @@ def format_availability(
 
 def format_customer_bookings(
     bookings: Sequence[CustomerBookingResult],
+    locale: str = "fa-IR",
 ) -> str:
     """
     Format customer booking results without modifying factual values.
@@ -111,20 +113,22 @@ def format_customer_bookings(
                 f"   مشتری: {booking.customer}",
                 f"   هتل: {booking.hotel}",
                 f"   شماره اتاق: {booking.room_number}",
-                f"   تاریخ رزرو: {booking.booking_date}",
-                f"   تاریخ ورود: {booking.check_in}",
-                f"   تاریخ خروج: {booking.check_out}",
+                f"   تاریخ رزرو: {format_date(str(booking.booking_date), locale=locale)}",
+                f"   تاریخ ورود: {format_date(str(booking.check_in), locale=locale)}",
+                f"   تاریخ خروج: {format_date(str(booking.check_out), locale=locale)}",
             ]
         )
 
     return "\n".join(lines)
 
 
-def format_booking(booking: BookingResult | None) -> str:
+def format_booking(
+    booking: BookingResult | None,
+    locale: str = "fa-IR",
+) -> str:
     """
     Format a single booking result without modifying factual values.
     """
-
     if booking is None:
         return BOOKING_NOT_FOUND_MESSAGE
 
@@ -139,9 +143,9 @@ def format_booking(booking: BookingResult | None) -> str:
         f"شماره اتاق: {booking.room_number}",
         f"ظرفیت: {booking.capacity}",
         f"قیمت در شب: {booking.price_per_night}",
-        f"تاریخ رزرو: {booking.booking_date}",
-        f"تاریخ ورود: {booking.check_in}",
-        f"تاریخ خروج: {booking.check_out}",
+        f"تاریخ رزرو: {format_date(str(booking.booking_date), locale=locale)}",
+        f"تاریخ ورود: {format_date(str(booking.check_in), locale=locale)}",
+        f"تاریخ خروج: {format_date(str(booking.check_out), locale=locale)}",
     ]
 
     return "\n".join(lines)
