@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from langchain_core.tools import tool
 
+from tools.formatters.weather import format_weather
 from tools.weather_tool import get_weather
 
 
@@ -20,42 +21,23 @@ def get_weather_tool(
     - wind
     - weather conditions
 
+    Forecast day rules:
+    - For "today", use forecast_days=1.
+    - For "tomorrow", use forecast_days=2.
+    - For multiple future days, use the number of days needed,
+      up to the supported maximum.
+    - Do not use forecast_days=1 for "tomorrow".
+
     Do not use this tool for hotel information,
     hotel policies, room prices, bookings, or room availability.
     """
+    
     result = get_weather(
         city=city,
         forecast_days=forecast_days,
     )
 
-    return _format_weather_result(result)
-
-
-def _format_weather_result(result: dict) -> str:
-    current = result["current"]
-    daily = result["daily"]
-
-    lines = [
-        f"City: {result['city']}",
-        f"Timezone: {result['timezone']}",
-        "",
-        "Current weather:",
-        f"- Temperature: {current['temperature_2m']}",
-        f"- Relative humidity: {current['relative_humidity_2m']}",
-        f"- Wind speed: {current['wind_speed_10m']}",
-        "",
-        "Forecast:",
-    ]
-
-    for i, date in enumerate(daily["time"]):
-        lines.append(
-            f"- {date}: "
-            f"min={daily['temperature_2m_min'][i]}, "
-            f"max={daily['temperature_2m_max'][i]}, "
-            f"precipitation={daily['precipitation_sum'][i]}"
-        )
-
-    return "\n".join(lines)
+    return format_weather(result)
 
 
 WEATHER_TOOLS = [

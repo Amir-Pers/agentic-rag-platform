@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from tools.schemas import (
+    WeatherCurrentResult,
+    WeatherDailyResult,
+    WeatherResult,
+)
 from tools.weather.city_resolver import resolve_city
 from tools.weather.forecast import get_forecast
 
@@ -7,13 +12,7 @@ from tools.weather.forecast import get_forecast
 def get_weather(
     city: str,
     forecast_days: int = 3,
-) -> dict:
-    """
-    Get current weather and daily forecast for a city.
-
-    The city name is resolved to latitude/longitude first,
-    then the forecast is fetched from Open-Meteo.
-    """
+) -> WeatherResult:
 
     if not city or not city.strip():
         raise ValueError("city must not be empty")
@@ -28,11 +27,15 @@ def get_weather(
         forecast_days=forecast_days,
     )
 
-    return {
-        "city": city,
-        "latitude": forecast["latitude"],
-        "longitude": forecast["longitude"],
-        "timezone": forecast["timezone"],
-        "current": forecast["current"],
-        "daily": forecast["daily"],
-    }
+    return WeatherResult(
+        city=city,
+        latitude=forecast["latitude"],
+        longitude=forecast["longitude"],
+        timezone=forecast["timezone"],
+        current=WeatherCurrentResult(
+            **forecast["current"]
+        ),
+        daily=WeatherDailyResult(
+            **forecast["daily"]
+        ),
+    )

@@ -1,6 +1,3 @@
-from datetime import date
-from decimal import Decimal
-
 from database.executor import execute_query
 from database.queries import (
     search_hotels as build_search_hotels_query,

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel
 
@@ -55,3 +55,28 @@ class BookingResult(BaseModel):
     booking_date: date
     check_in: date
     check_out: date
+
+
+class WeatherCurrentResult(BaseModel):
+    temperature_2m: float
+    relative_humidity_2m: float
+    weather_code: int
+    wind_speed_10m: float
+
+
+class WeatherDailyResult(BaseModel):
+    time: list[str]
+    weather_code: list[int]
+    temperature_2m_max: list[float]
+    temperature_2m_min: list[float]
+    precipitation_sum: list[float]
+    precipitation_probability_max: list[float]
+
+
+class WeatherResult(BaseModel):
+    city: str
+    latitude: float
+    longitude: float
+    timezone: str
+    current: WeatherCurrentResult
+    daily: WeatherDailyResult

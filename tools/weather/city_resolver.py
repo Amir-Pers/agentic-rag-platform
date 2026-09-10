@@ -1,7 +1,14 @@
-from __future__ import annotations
-
 from tools.weather.cities import CITIES
 from tools.weather.geocoding import geocode_city
+
+
+def normalize_city_name(city: str) -> str:
+    return (
+        city.strip()
+        .replace("ي", "ی")
+        .replace("ى", "ی")
+        .replace("ك", "ک")
+    )
 
 
 def resolve_city(city: str) -> tuple[float, float]:
@@ -14,7 +21,7 @@ def resolve_city(city: str) -> tuple[float, float]:
     if not city or not city.strip():
         raise ValueError("city must not be empty")
 
-    city = city.strip()
+    city = normalize_city_name(city)
 
     if city in CITIES:
         return CITIES[city]
