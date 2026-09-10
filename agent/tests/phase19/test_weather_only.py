@@ -1,0 +1,135 @@
+"""
+Run with:
+    python -m agent.tests.phase19.test_weather_only
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from agent.agent import create_hotel_agent
+import tools.weather_tool as weather_module
+
+
+OUTPUT_DIR = Path(__file__).parent / "output"
+OUTPUT_FILE = OUTPUT_DIR / "weather_only.txt"
+
+EXPECTED_WEATHER_TOOLS = {
+    "get_weather_tool",
+}
+
+
+original_resolve_city = weather_module.resolve_city
+
+
+def debug_resolve_city(city: str):
+    print(f"[DEBUG] resolve_city received: {city!r}")
+
+    return original_resolve_city(city)
+
+
+weather_module.resolve_city = debug_resolve_city
+
+
+def main() -> None:
+    question = "فردا هوای مشهد چطور است؟"
+
+    agent = create_hotel_agent()
+
+    tool_calls = []
+    final_answer = ""
+    error = None
+
+    try:
+        result = agent.invoke(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": question,
+                    }
+                ]
+            }
+        )
+
+        messages = result.get("messages", [])
+
+        for message in messages:
+            if getattr(message, "tool_calls", None):
+                for call in message.tool_calls:
+                    tool_calls.append(
+                        {
+                            "name": call["name"],
+                            "args": call.get("args", {}),
+                        }
+                    )
+
+        if messages:
+            final_answer = messages[-1].content
+
+    except Exception as exc:
+        error = {
+            "type": type(exc).__name__,
+            "message": str(exc),
+        }
+
+    tool_names = [
+        call["name"]
+        for call in tool_calls
+    ]
+
+    passed = (
+        error is None
+        and bool(final_answer)
+        and len(tool_names) > 0
+        and all(
+            name in EXPECTED_WEATHER_TOOLS
+            for name in tool_names
+        )
+    )
+
+    output = f"""
+PHASE 19 — WEATHER-ONLY TEST
+============================
+
+Question:
+{question}
+
+Expected behavior:
+- Use Weather tool(s) only.
+- Do not use SQL.
+- Do not use RAG.
+
+Tool calls:
+{tool_calls}
+
+Tool names:
+{tool_names}
+
+Final answer:
+{final_answer}
+
+Error:
+{error}
+
+Result:
+{"PASS" if passed else "FAIL"}
+""".strip()
+
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    OUTPUT_FILE.write_text(
+        output,
+        encoding="utf-8",
+    )
+
+    print(output)
+
+    if not passed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

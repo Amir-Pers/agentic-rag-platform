@@ -846,14 +846,14 @@ Combine the validated Tools.
 Validate questions requiring one or multiple Tools.
 - [x] Implement SQL Error Handeling
 - [x] Implement Weather Error Handeling
-- [ ] Test SQL-only questions
-- [ ] Test RAG-only questions
-- [ ] Test Weather-only questions
-- [ ] Test SQL + RAG
-- [ ] Test SQL + Weather
-- [ ] Test RAG + Weather
-- [ ] Test SQL + RAG + Weather
-- [ ] Analyze Tool selection
+- [x] Test SQL-only questions
+- [x] Test RAG-only questions
+- [x] Test Weather-only questions
+- [x] Test SQL + RAG
+- [x] Test SQL + Weather
+- [x] Test RAG + Weather
+- [x] Test SQL + RAG + Weather
+- [x] Analyze Tool selection
 
 Example:
 
