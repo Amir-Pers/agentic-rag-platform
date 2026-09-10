@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from langchain_core.tools import tool
+from psycopg import Error as PsycopgError
+from psycopg_pool import PoolTimeout
 
 from tools.formatters.sql import (
     format_availability,
@@ -19,6 +21,20 @@ from tools.sql_tool import (
 )
 
 
+def _format_database_error() -> str:
+    return (
+        "خطا در دسترسی به پایگاه داده: "
+        "پایگاه داده در حال حاضر در دسترس نیست."
+    )
+
+
+def _format_sql_error() -> str:
+    return (
+        "خطا در اجرای درخواست پایگاه داده: "
+        "پایگاه داده نتوانست درخواست را پردازش کند."
+    )
+
+
 @tool
 def search_hotels(
     name: str | None = None,
@@ -31,13 +47,20 @@ def search_hotels(
     hotel locations, hotel names, or hotel star ratings.
     """
 
-    results = _search_hotels(
-        name=name,
-        city=city,
-        star_rating=star_rating,
-    )
+    try:
+        results = _search_hotels(
+            name=name,
+            city=city,
+            star_rating=star_rating,
+        )
 
-    return format_hotels(results)
+        return format_hotels(results)
+
+    except PoolTimeout:
+        return _format_database_error()
+
+    except PsycopgError:
+        return _format_sql_error()
 
 
 @tool
@@ -54,14 +77,21 @@ def search_rooms(
     types, room capacity, or room prices.
     """
 
-    results = _search_rooms(
-        hotel_name=hotel_name,
-        city=city,
-        min_capacity=min_capacity,
-        max_price=max_price,
-    )
+    try:
+        results = _search_rooms(
+            hotel_name=hotel_name,
+            city=city,
+            min_capacity=min_capacity,
+            max_price=max_price,
+        )
 
-    return format_rooms(results)
+        return format_rooms(results)
+
+    except PoolTimeout:
+        return _format_database_error()
+
+    except PsycopgError:
+        return _format_sql_error()
 
 
 @tool
@@ -78,15 +108,25 @@ def check_room_availability(
     available between specific check-in and check-out dates.
     """
 
-    results = _check_room_availability(
-        check_in=check_in,
-        check_out=check_out,
-        hotel_name=hotel_name,
-        city=city,
-        min_capacity=min_capacity,
-    )
+    try:
+        results = _check_room_availability(
+            check_in=check_in,
+            check_out=check_out,
+            hotel_name=hotel_name,
+            city=city,
+            min_capacity=min_capacity,
+        )
 
-    return format_availability(results)
+        return format_availability(results)
+
+    except ValueError as exc:
+        return f"خطا در تاریخ‌های ورودی: {exc}"
+
+    except PoolTimeout:
+        return _format_database_error()
+
+    except PsycopgError:
+        return _format_sql_error()
 
 
 @tool
@@ -100,12 +140,19 @@ def get_customer_bookings(
     hotel reservations or booking history.
     """
 
-    results = _get_customer_bookings(
-        first_name=first_name,
-        last_name=last_name,
-    )
+    try:
+        results = _get_customer_bookings(
+            first_name=first_name,
+            last_name=last_name,
+        )
 
-    return format_customer_bookings(results)
+        return format_customer_bookings(results)
+
+    except PoolTimeout:
+        return _format_database_error()
+
+    except PsycopgError:
+        return _format_sql_error()
 
 
 @tool
@@ -118,11 +165,18 @@ def get_booking(
     a specific booking ID.
     """
 
-    result = _get_booking(
-        booking_id=booking_id,
-    )
+    try:
+        result = _get_booking(
+            booking_id=booking_id,
+        )
 
-    return format_booking(result)
+        return format_booking(result)
+
+    except PoolTimeout:
+        return _format_database_error()
+
+    except PsycopgError:
+        return _format_sql_error()
 
 
 SQL_TOOLS = [

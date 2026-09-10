@@ -3,6 +3,8 @@ from __future__ import annotations
 from langchain_core.tools import tool
 
 from tools.formatters.weather import format_weather
+from tools.weather.forecast import ForecastError
+from tools.weather.geocoding import GeocodingError
 from tools.weather_tool import get_weather
 
 
@@ -32,12 +34,25 @@ def get_weather_tool(
     hotel policies, room prices, bookings, or room availability.
     """
     
-    result = get_weather(
-        city=city,
-        forecast_days=forecast_days,
-    )
+    try:
+        result = get_weather(
+            city=city,
+            forecast_days=forecast_days,
+        )
 
-    return format_weather(result)
+        return format_weather(result)
+
+    except GeocodingError:
+        return (
+            "خطا در دریافت اطلاعات آب‌وهوا: "
+            f"موقعیت «{city}» پیدا نشد."
+        )
+
+    except ForecastError:
+        return (
+            "خطا در دریافت اطلاعات آب‌وهوا: "
+            "سرویس پیش‌بینی آب‌وهوا در دسترس نیست."
+        )
 
 
 WEATHER_TOOLS = [
