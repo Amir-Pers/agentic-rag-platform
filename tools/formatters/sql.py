@@ -12,6 +12,8 @@ from tools.schemas import (
 )
 
 
+CURRENCY = "دلار"
+
 NO_RESULTS_MESSAGE = "هیچ نتیجه‌ای پیدا نشد."
 BOOKING_NOT_FOUND_MESSAGE = "رزرو موردنظر پیدا نشد."
 
@@ -56,7 +58,7 @@ def format_rooms(rooms: Sequence[RoomResult]) -> str:
                 f"   شهر: {room.city}",
                 f"   شماره اتاق: {room.room_number}",
                 f"   ظرفیت: {room.capacity}",
-                f"   قیمت در شب: {room.price_per_night}",
+                f"   قیمت در شب: {room.price_per_night} {CURRENCY}",
                 f"   شناسه اتاق: {room.id}",
                 f"   شناسه هتل: {room.hotel_id}",
             ]
@@ -84,7 +86,7 @@ def format_availability(
                 f"   شهر: {room.city}",
                 f"   شماره اتاق: {room.room_number}",
                 f"   ظرفیت: {room.capacity}",
-                f"   قیمت در شب: {room.price_per_night}",
+                f"   قیمت در شب: {room.price_per_night} {CURRENCY}",
                 f"   شناسه اتاق: {room.room_id}",
                 f"   شناسه هتل: {room.hotel_id}",
             ]
@@ -142,7 +144,7 @@ def format_booking(
         f"شناسه اتاق: {booking.room_id}",
         f"شماره اتاق: {booking.room_number}",
         f"ظرفیت: {booking.capacity}",
-        f"قیمت در شب: {booking.price_per_night}",
+        f"قیمت در شب: {booking.price_per_night} {CURRENCY}",
         f"تاریخ رزرو: {format_date(str(booking.booking_date), locale=locale)}",
         f"تاریخ ورود: {format_date(str(booking.check_in), locale=locale)}",
         f"تاریخ خروج: {format_date(str(booking.check_out), locale=locale)}",
