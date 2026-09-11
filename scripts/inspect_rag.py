@@ -23,6 +23,7 @@ from typing import Any
 from rag.core.rag_pipeline import answer_question
 from rag.reranker.service import get_reranker
 from rag.retrieval.hybrid_search import retrieve_hybrid
+from rag.core.config import RERANKER_PROVIDER
 
 # -----------------------------------------------------------------------------
 # Global Inspection Configuration
@@ -60,7 +61,7 @@ KEYWORD_ENGINE: str = "bm25"  # Supported: "bm25", "fts"
 SEMANTIC_WEIGHT: float = 0.8
 KEYWORD_WEIGHT: float = 0.2
 
-RERANKER_ENGINE: str = "bge"  # Supported: "none", "bge", "jina"
+RERANKER_ENGINE: str =  "bge"  # Supported: "none", "bge", "jina", RERANKER_PROVIDER
 
 # Output Directory Setup
 OUTPUT_DIR = Path(__file__).parent / "output" / "test_pipeline"
