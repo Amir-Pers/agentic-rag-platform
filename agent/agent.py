@@ -9,25 +9,44 @@ from agent.tools.date_tools import DATE_TOOLS
 from agent.tools.weather_tools import WEATHER_TOOLS
 from agent.prompts import HOTEL_AGENT_SYSTEM_PROMPT
 from agent.config import (
+    AGENT_LLM_API_BASE_URL,
+    AGENT_LLM_API_KEY,
     AGENT_LLM_MODEL,
     AGENT_LLM_PROVIDER,
 )
+from agent.openai_compatible import create_openai_compatible_llm
 
 
-def create_hotel_agent():
+def create_hotel_agent(
+    provider: str | None = None,
+    model: str | None = None,
+):
     """
     Create the hotel LangChain agent.
+
+    If provider/model are not provided,
+    values are loaded from environment configuration.
     """
 
-    if AGENT_LLM_PROVIDER != "ollama":
-        raise ValueError(
-            f"Unsupported agent LLM provider: "
-            f"{AGENT_LLM_PROVIDER}"
+    provider = provider or AGENT_LLM_PROVIDER
+    model = model or AGENT_LLM_MODEL
+
+    if provider == "ollama":
+        llm = ChatOllama(
+            model=model,
         )
 
-    llm = ChatOllama(
-        model=AGENT_LLM_MODEL,
-    )
+    elif provider in {"openai", "openrouter"}:
+        llm = create_openai_compatible_llm(
+            model=model,
+            base_url=AGENT_LLM_API_BASE_URL,
+            api_key=AGENT_LLM_API_KEY,
+        )
+
+    else:
+        raise ValueError(
+            f"Unsupported agent LLM provider: {provider}"
+        )
 
     return create_agent(
         model=llm,
