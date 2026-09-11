@@ -822,11 +822,11 @@ Combine the validated Tools.
                            │
                           LLM
                            │
-              ┌────────────┼────────────┐
-              ↓            ↓            ↓
-          SQL Tool      RAG Tool   Weather Tool
-              ↓            ↓            ↓
-         PostgreSQL     pgvector    Open-Meteo
+        ┌──────────────────┼──────────────────┬──────────────────┐
+        ↓                  ↓                  ↓                  ↓
+    SQL Tool            RAG Tool         Weather Tool        Date Tool
+        ↓                  ↓                  ↓                  ↓
+   PostgreSQL           pgvector          Open-Meteo      Date Conversion
 ```
 
 - [x] Create LangChain Agent

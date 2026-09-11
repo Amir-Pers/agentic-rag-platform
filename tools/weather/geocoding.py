@@ -6,18 +6,16 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
-OPEN_METEO_GEOCODING_URL = (
-    "https://geocoding-api.open-meteo.com/v1/search"
-)
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 
 class GeocodingError(RuntimeError):
-    """Raised when the Open-Meteo Geocoding API fails."""
+    """Raised when the Nominatim Geocoding API fails."""
 
 
 def geocode_city(city: str) -> dict:
     """
-    Resolve a city name to geographic information using Open-Meteo.
+    Resolve a city name to geographic information using Nominatim.
 
     Args:
         city: City name to search for.
@@ -34,13 +32,13 @@ def geocode_city(city: str) -> dict:
         raise ValueError("city must not be empty")
 
     params = {
-        "name": city.strip(),
-        "count": 1,
-        "language": "en",
+        "q": city.strip(),
         "format": "json",
+        "limit": 1,
+        "addressdetails": 1,
     }
 
-    url = f"{OPEN_METEO_GEOCODING_URL}?{urlencode(params)}"
+    url = f"{NOMINATIM_URL}?{urlencode(params)}"
 
     request = Request(
         url,
@@ -81,20 +79,21 @@ def geocode_city(city: str) -> dict:
             "Geocoding API returned invalid JSON"
         ) from exc
 
-    results = data.get("results")
-
-    if not results:
+    if not data:
         raise GeocodingError(
             f"Could not find location for city: {city}"
         )
 
-    location = results[0]
+    location = data[0]
+    address = location.get("address", {})
 
     return {
-        "name": location.get("name"),
-        "country": location.get("country"),
-        "country_code": location.get("country_code"),
-        "latitude": location.get("latitude"),
-        "longitude": location.get("longitude"),
-        "timezone": location.get("timezone"),
+        "name": address.get("city")
+        or address.get("town")
+        or address.get("village")
+        or location.get("name"),
+        "country": address.get("country"),
+        "country_code": address.get("country_code"),
+        "latitude": float(location["lat"]),
+        "longitude": float(location["lon"]),
     }

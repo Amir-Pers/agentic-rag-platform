@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 import environ
@@ -7,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 env = environ.Env()
 env.read_env(BASE_DIR / ".env")
+
 
 # Embedding
 EMBEDDING_PROVIDER = env("EMBEDDING_PROVIDER", default="ollama")
@@ -22,6 +24,7 @@ EMBEDDING_API_KEY = env(
     "EMBEDDING_API_KEY",
     default="",
 )
+
 
 # LLM
 LLM_PROVIDER = env("LLM_PROVIDER", default="ollama")
@@ -60,7 +63,7 @@ RERANKER_API_KEY = env(
 )
 
 
-# Grounding 
+# Grounding
 GROUNDING_ENABLED = env.bool(
     "GROUNDING_ENABLED",
     default=True,
