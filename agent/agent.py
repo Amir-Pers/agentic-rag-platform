@@ -36,7 +36,7 @@ def create_hotel_agent(
             model=model,
         )
 
-    elif provider in {"openai", "openrouter"}:
+    elif provider in {"openai", "openrouter", "api"}:
         llm = create_openai_compatible_llm(
             model=model,
             base_url=AGENT_LLM_API_BASE_URL,

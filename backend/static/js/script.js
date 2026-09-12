@@ -1,0 +1,529 @@
+
+/* -------------------------------------------------------------------------
+ * PRODUCTION CONFIG
+ * Adjust this for deployment: point it at your real host (and use "wss://"
+ * once the app is served over HTTPS — browsers block ws:// from an https
+ * page). You may also want to derive it from window.location instead of
+ * hardcoding, e.g.:
+ *   const WS_HOST = window.location.host;
+ *   const WS_PROTOCOL = window.location.protocol === "https:" ? "wss:" : "ws:";
+ * ---------------------------------------------------------------------- */
+const WS_HOST = "localhost:8000";           // <-- change for production
+const WS_URL = `ws://${WS_HOST}/ws/chat/`;  // <-- change to wss:// behind TLS
+
+/* Reconnect tuning — adjust for production (backoff cap, max attempts, etc.) */
+const RECONNECT_BASE_DELAY_MS = 1000;
+const RECONNECT_MAX_DELAY_MS = 15000;
+
+/* -------------------------------------------------------------------------
+ * Persian labels for known tools.
+ * Unknown tool names fall back to a generic "در حال اجرای ابزار: <name>".
+ * ---------------------------------------------------------------------- */
+const TOOL_LABELS = {
+  search_hotels: { icon: "🏨", loading: "در حال جستجوی هتل‌ها...", done: "جستجوی هتل‌ها انجام شد" },
+  search_rooms: { icon: "🛏️", loading: "در حال جستجوی اتاق‌ها...", done: "جستجوی اتاق‌ها انجام شد" },
+  check_room_availability: { icon: "📆", loading: "در حال بررسی موجودی اتاق...", done: "بررسی موجودی اتاق انجام شد" },
+  get_customer_bookings: { icon: "📋", loading: "در حال دریافت رزروهای شما...", done: "رزروهای شما دریافت شد" },
+  get_booking: { icon: "🧾", loading: "در حال دریافت اطلاعات رزرو...", done: "اطلاعات رزرو دریافت شد" },
+  get_weather_tool: { icon: "☁️", loading: "در حال بررسی وضعیت آب‌وهوا...", done: "وضعیت آب‌وهوا دریافت شد" },
+  search_hotel_knowledge_tool: { icon: "📖", loading: "در حال جستجو در پایگاه دانش هتل...", done: "جستجو در پایگاه دانش انجام شد" },
+  convert_date_to_gregorian_tool: { icon: "🗓️", loading: "در حال تبدیل تاریخ...", done: "تبدیل تاریخ انجام شد" },
+};
+
+function getToolMeta(toolName) {
+  if (TOOL_LABELS[toolName]) return TOOL_LABELS[toolName];
+  return {
+    icon: "⚙️",
+    loading: `در حال اجرای ابزار: ${toolName}`,
+    done: `ابزار «${toolName}» اجرا شد`,
+  };
+}
+
+/* -------------------------------------------------------------------------
+ * When the same tool is called more than once in a turn (e.g. converting
+ * both a check-in and a check-out date), the cards otherwise show an
+ * identical label and are impossible to tell apart. This pulls a short,
+ * human-readable value out of that specific call's `input` object — a
+ * date, a city, a hotel/room name — to append to the label. Returns null
+ * when nothing obviously nameable is present, so the caller can fall back
+ * to the plain label instead of forcing a hint.
+ * ---------------------------------------------------------------------- */
+const HINT_KEY_PRIORITY = [
+  "date", "gregorian_date", "shamsi_date", "jalali_date", "persian_date",
+  "check_in_date", "check_out_date", "checkin_date", "checkout_date",
+  "city", "city_name", "location",
+  "hotel_name", "hotel", "room_name", "room_type", "room",
+  "query", "name", "title",
+];
+
+function extractInputHint(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+
+  for (const key of HINT_KEY_PRIORITY) {
+    if (!(key in input)) continue;
+    const value = input[key];
+    if (typeof value !== "string" && typeof value !== "number") continue;
+    const text = String(value).trim();
+    if (!text) continue;
+    return text.length > 40 ? text.slice(0, 40) + "…" : text;
+  }
+  return null;
+}
+
+function labelWithHint(baseLabel, hint) {
+  return hint ? `${baseLabel} (${hint})` : baseLabel;
+}
+
+/* -------------------------------------------------------------------------
+ * DOM references
+ * ---------------------------------------------------------------------- */
+const chatLog = document.getElementById("chatLog");
+const chatScroll = document.getElementById("chatScroll");
+const emptyState = document.getElementById("emptyState");
+const composerForm = document.getElementById("composerForm");
+const messageInput = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const connStatusEl = document.getElementById("connStatus");
+const connStatusText = document.getElementById("connStatusText");
+
+/* -------------------------------------------------------------------------
+ * Markdown rendering (marked.js + DOMPurify, both loaded via CDN in index.html)
+ * ---------------------------------------------------------------------- */
+marked.setOptions({ breaks: true, gfm: true });
+
+function renderMarkdown(rawText) {
+  const html = marked.parse(rawText || "");
+  return DOMPurify.sanitize(html);
+}
+
+/* -------------------------------------------------------------------------
+ * Turn / response state
+ * One "turn" = one user message + the assistant's live response beneath it.
+ * `activeTurn` tracks the turn currently receiving WebSocket events.
+ * ---------------------------------------------------------------------- */
+let activeTurn = null;
+
+function scrollToBottom() {
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+
+function hideEmptyState() {
+  if (emptyState) emptyState.remove();
+}
+
+function createUserMessage(text) {
+  hideEmptyState();
+
+  const turnEl = document.createElement("div");
+  turnEl.className = "turn";
+
+  const userRow = document.createElement("div");
+  userRow.className = "msg-row user";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble user";
+  bubble.textContent = text;
+  userRow.appendChild(bubble);
+
+  const assistantBlock = document.createElement("div");
+  assistantBlock.className = "assistant-block";
+  const assistantStack = document.createElement("div");
+  assistantStack.className = "assistant-stack";
+  assistantBlock.appendChild(assistantStack);
+
+  turnEl.appendChild(userRow);
+  turnEl.appendChild(assistantBlock);
+  chatLog.appendChild(turnEl);
+
+  // Typing indicator shown until the first server event for this turn arrives.
+  const typingEl = document.createElement("div");
+  typingEl.className = "typing-indicator";
+  typingEl.innerHTML = "<span></span><span></span><span></span>";
+  assistantStack.appendChild(typingEl);
+
+  scrollToBottom();
+
+  return {
+    stack: assistantStack,
+    typingEl,
+    answerRuns: new Map(), // run_id (string) -> { bubbleEl, text }
+    toolCards: new Map(), // call_id (string) -> { cardEl, labelEl, badgeEl, ... }
+  };
+}
+
+function clearTypingIndicator(turn) {
+  if (turn.typingEl) {
+    turn.typingEl.remove();
+    turn.typingEl = null;
+  }
+}
+
+/* ---------------------- tool_call / tool_result ---------------------- */
+
+function handleToolCall(turn, msg) {
+  clearTypingIndicator(turn);
+
+  const meta = getToolMeta(msg.tool);
+  const hint = extractInputHint(msg.input);
+
+  const card = document.createElement("div");
+  card.className = "tool-card";
+  card.dataset.status = "loading";
+
+  const header = document.createElement("div");
+  header.className = "tool-card-header";
+  header.tabIndex = 0;
+  header.setAttribute("role", "button");
+  header.setAttribute("aria-expanded", "false");
+
+  const iconEl = document.createElement("span");
+  iconEl.className = "tool-icon";
+  iconEl.textContent = meta.icon;
+
+  const labelEl = document.createElement("span");
+  labelEl.className = "tool-label";
+  labelEl.textContent = labelWithHint(meta.loading, hint);
+
+  const badgeEl = document.createElement("span");
+  badgeEl.className = "tool-status-badge";
+  badgeEl.textContent = "در حال انجام";
+
+  const chevron = document.createElement("span");
+  chevron.className = "tool-chevron";
+  chevron.innerHTML =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  header.append(iconEl, labelEl, badgeEl, chevron);
+
+  const body = document.createElement("div");
+  body.className = "tool-card-body";
+  const bodyInner = document.createElement("div");
+  bodyInner.className = "tool-card-body-inner";
+
+  const inputLabel = document.createElement("p");
+  inputLabel.className = "tool-section-label";
+  inputLabel.textContent = "ورودی";
+  const inputPre = document.createElement("pre");
+  inputPre.className = "tool-pre";
+  inputPre.textContent = safePrettyJSON(msg.input);
+
+  bodyInner.appendChild(inputLabel);
+  bodyInner.appendChild(inputPre);
+  body.appendChild(bodyInner);
+
+  card.appendChild(header);
+  card.appendChild(body);
+
+  const toggle = () => {
+    const expanded = card.classList.toggle("expanded");
+    header.setAttribute("aria-expanded", String(expanded));
+    body.style.maxHeight = expanded ? body.scrollHeight + "px" : "0px";
+  };
+  header.addEventListener("click", toggle);
+  header.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+  });
+
+  turn.stack.appendChild(card);
+  scrollToBottom();
+
+  // call_id is an opaque string (e.g. a UUID) from the backend — never
+  // assume it's numeric/sequential, and key the map on it verbatim so
+  // lookups use plain string equality. It is never shown to the user.
+  turn.toolCards.set(String(msg.call_id), {
+    cardEl: card,
+    labelEl,
+    badgeEl,
+    body,
+    bodyInner,
+    tool: msg.tool,
+    hint,
+  });
+}
+
+function handleToolResult(turn, msg) {
+  const entry = turn.toolCards.get(String(msg.call_id));
+  if (!entry) return; // result for a call_id we never saw a tool_call for
+
+  const meta = getToolMeta(msg.tool || entry.tool);
+  entry.cardEl.dataset.status = "done";
+  entry.labelEl.textContent = labelWithHint(meta.done, entry.hint);
+  entry.badgeEl.textContent = "انجام شد";
+
+  const outputLabel = document.createElement("p");
+  outputLabel.className = "tool-section-label";
+  outputLabel.textContent = "خروجی";
+
+  const outputEl = document.createElement("div");
+  outputEl.className = "tool-output-text";
+  outputEl.textContent = msg.output ?? "";
+
+  entry.bodyInner.appendChild(outputLabel);
+  entry.bodyInner.appendChild(outputEl);
+
+  // Keep the expanded height correct if the card is currently open.
+  if (entry.cardEl.classList.contains("expanded")) {
+    entry.body.style.maxHeight = entry.body.scrollHeight + "px";
+  }
+}
+
+function safePrettyJSON(value) {
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch (e) {
+    return String(value);
+  }
+}
+
+/* ------------------------- answer_chunk / answer_end -------------------
+ * A model "turn" (run_id) streams as plain text first — no markdown
+ * parsing while it's still arriving, just a live typing effect. Once
+ * answer_end says discard:true, the whole bubble is thrown away (it was
+ * intermediate reasoning before a tool call, never meant to be shown as
+ * the final answer). discard:false means this is the real answer, so we
+ * parse the fully buffered text as markdown exactly once.
+ * ---------------------------------------------------------------------- */
+
+function handleAnswerChunk(turn, msg) {
+  clearTypingIndicator(turn);
+
+  const runId = String(msg.run_id);
+  let entry = turn.answerRuns.get(runId);
+  if (!entry) {
+    const bubbleEl = document.createElement("div");
+    bubbleEl.className = "answer-bubble streaming";
+    turn.stack.appendChild(bubbleEl); // appended at the bottom, in arrival order
+    entry = { bubbleEl, text: "" };
+    turn.answerRuns.set(runId, entry);
+  }
+
+  entry.text += msg.content || "";
+  entry.bubbleEl.textContent = entry.text; // plain text during streaming — no markdown yet
+  scrollToBottom();
+}
+
+function handleAnswerEnd(turn, msg) {
+  const runId = String(msg.run_id);
+  const entry = turn.answerRuns.get(runId);
+  if (!entry) return; // answer_end for a run we never saw a chunk for
+
+  if (msg.discard) {
+    entry.bubbleEl.remove();
+    turn.answerRuns.delete(runId);
+    return;
+  }
+
+  entry.bubbleEl.classList.remove("streaming");
+  entry.bubbleEl.innerHTML = renderMarkdown(entry.text); // parsed once, on completion
+  scrollToBottom();
+}
+
+/* ------------------------------ sources -------------------------------- */
+
+function handleSources(turn, msg) {
+  const entries = (msg.sources || []).filter((s) => s && s.file);
+  if (entries.length === 0) return;
+
+  const panel = document.createElement("div");
+  panel.className = "sources-panel";
+
+  const title = document.createElement("p");
+  title.className = "sources-title";
+  title.textContent = "منابع";
+
+  const list = document.createElement("ul");
+  list.className = "sources-list";
+
+  entries.forEach((s) => {
+    const li = document.createElement("li");
+    const pagePart = s.page !== null && s.page !== undefined ? ` — صفحه ${s.page}` : "";
+    li.textContent = `📄 ${s.file}${pagePart}`;
+    list.appendChild(li);
+  });
+
+  panel.appendChild(title);
+  panel.appendChild(list);
+  turn.stack.appendChild(panel);
+  scrollToBottom();
+}
+
+/* -------------------------------- error --------------------------------- */
+
+function handleError(turn, msg) {
+  clearTypingIndicator(turn);
+
+  const bubble = document.createElement("div");
+  bubble.className = "error-bubble";
+  bubble.innerHTML = `<span class="err-icon">⚠️</span><span></span>`;
+  bubble.querySelector("span:last-child").textContent =
+    msg.message || "خطایی رخ داد. لطفاً دوباره تلاش کنید.";
+
+  turn.stack.appendChild(bubble);
+  scrollToBottom();
+}
+
+/* -------------------------------------------------------------------------
+ * Input bar enable/disable
+ * ---------------------------------------------------------------------- */
+
+function setComposerEnabled(enabled) {
+  messageInput.disabled = !enabled;
+  sendBtn.disabled = !enabled;
+  if (enabled) messageInput.focus();
+}
+
+function finishTurn(turn) {
+  if (turn) {
+    // Defensive: normally answer_end(discard:false) already removed the
+    // "streaming" class, but don't leave a stray blinking caret if the
+    // backend ever sends "done" without a matching answer_end.
+    turn.answerRuns.forEach((entry) => entry.bubbleEl.classList.remove("streaming"));
+  }
+  setComposerEnabled(true);
+}
+
+/* -------------------------------------------------------------------------
+ * WebSocket connection with auto-reconnect (exponential backoff)
+ * ---------------------------------------------------------------------- */
+
+let socket = null;
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+
+function setConnStatus(state, label) {
+  connStatusEl.dataset.state = state;
+  connStatusText.textContent = label;
+}
+
+function connect() {
+  // In production, this is also the place to attach auth (e.g. a token
+  // query param or a subprotocol) if the backend requires it:
+  //   new WebSocket(`${WS_URL}?token=${authToken}`)
+  socket = new WebSocket(WS_URL);
+
+  setConnStatus("connecting", "در حال اتصال…");
+  setComposerEnabled(false);
+
+  socket.addEventListener("open", () => {
+    reconnectAttempts = 0;
+    setConnStatus("connected", "متصل");
+    setComposerEnabled(true);
+  });
+
+  socket.addEventListener("message", (event) => {
+    let msg;
+    try {
+      msg = JSON.parse(event.data);
+    } catch (e) {
+      console.error("Received malformed WebSocket message:", event.data);
+      return;
+    }
+    routeMessage(msg);
+  });
+
+  socket.addEventListener("close", () => {
+    setConnStatus("disconnected", "اتصال قطع شد — در حال تلاش مجدد…");
+    setComposerEnabled(false);
+    scheduleReconnect();
+  });
+
+  socket.addEventListener("error", () => {
+    // "close" fires right after "error" on native WebSocket, so the actual
+    // reconnect scheduling happens in the close handler above.
+    socket.close();
+  });
+}
+
+function scheduleReconnect() {
+  clearTimeout(reconnectTimer);
+  const delay = Math.min(
+    RECONNECT_BASE_DELAY_MS * 2 ** reconnectAttempts,
+    RECONNECT_MAX_DELAY_MS
+  );
+  reconnectAttempts += 1;
+  reconnectTimer = setTimeout(connect, delay);
+}
+
+function routeMessage(msg) {
+  // Events are addressed to whichever turn is currently in flight.
+  // If a message arrives with no active turn (e.g. stray "done"), ignore it.
+  // Every handler below only ever appendChild()s to turn.stack, in the
+  // exact order events arrive off the socket — nothing here sorts,
+  // reorders, or moves the answer bubble. The backend guarantees the
+  // final answer_chunk arrives last, so first-in/appended-last is always
+  // the correct visual order.
+  if (!activeTurn && msg.type !== "error") return;
+
+  switch (msg.type) {
+    case "tool_call":
+      handleToolCall(activeTurn, msg);
+      break;
+    case "tool_result":
+      handleToolResult(activeTurn, msg);
+      break;
+    case "answer_chunk":
+      handleAnswerChunk(activeTurn, msg);
+      break;
+    case "answer_end":
+      handleAnswerEnd(activeTurn, msg);
+      break;
+    case "sources":
+      handleSources(activeTurn, msg);
+      break;
+    case "done":
+      finishTurn(activeTurn);
+      activeTurn = null;
+      break;
+    case "error":
+      if (activeTurn) handleError(activeTurn, msg);
+      setComposerEnabled(true);
+      activeTurn = null;
+      break;
+    default:
+      console.warn("Unknown message type from server:", msg.type);
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Sending a message
+ * ---------------------------------------------------------------------- */
+
+function sendMessage(text) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return;
+
+  activeTurn = createUserMessage(text);
+  setComposerEnabled(false);
+
+  socket.send(JSON.stringify({ message: text }));
+}
+
+composerForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = messageInput.value.trim();
+  if (!text || messageInput.disabled) return;
+
+  sendMessage(text);
+  messageInput.value = "";
+  autoResizeTextarea();
+});
+
+// Enter sends, Shift+Enter inserts a newline.
+messageInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    composerForm.requestSubmit();
+  }
+});
+
+function autoResizeTextarea() {
+  messageInput.style.height = "auto";
+  messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + "px";
+}
+messageInput.addEventListener("input", autoResizeTextarea);
+
+/* -------------------------------------------------------------------------
+ * Boot
+ * ---------------------------------------------------------------------- */
+connect();

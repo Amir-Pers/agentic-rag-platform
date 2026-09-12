@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <title>RahaAgent - دستیار سفر و اقامت </title>
+
+  <!-- Vazirmatn: Persian typeface used for the entire interface -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="2 2 44 44" width="28" height="28">
+            <path d="M24 4 L44 16 V32 L24 44 L4 32 V16 Z" fill="none" stroke="currentColor" stroke-width="2.8" />
+            <path d="M24 4 L44 16 L24 28 L4 16 Z" fill="currentColor" opacity="0.18" />
+            <circle cx="24" cy="24" r="5" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1><span class="brand-raha">Raha</span><span class="brand-agent">Agent</span></h1>
+          <p class="brand-sub">حس آزادی و راحتی در سفر و اقامت</p>
+        </div>
+      </div>
+      <span class="conn-status" id="connStatus" data-state="connecting">
+        <i class="dot" aria-hidden="true"></i>
+        <span id="connStatusText">در حال اتصال…</span>
+      </span>
+    </header>
+
+    <!-- ===================== MESSAGES ===================== -->
+    <main class="chat-scroll" id="chatScroll">
+      <div class="chat-log" id="chatLog">
+        <div class="empty-state" id="emptyState">
+          <img src="{% static 'favicon.svg' %}" alt="RahaAgent Logo" class="empty-icon-img" aria-hidden="true">
+          <p>سلام! من رها، دستیار هوشمند سفر و اقامت هستم.<br>می‌تونید درباره هتل‌ها، اتاق‌ها و رزروهایتان از من بپرسید.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== INPUT BAR ===================== -->
+    <footer class="composer">
+      <form id="composerForm" autocomplete="off">
+        <textarea id="messageInput" rows="1" placeholder="پیام خود را بنویسید…" aria-label="پیام"></textarea>
+        <button type="submit" id="sendBtn" aria-label="ارسال پیام">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M4 12L20 4L14 20L11 13L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+  <!-- Lightweight markdown rendering for the streamed assistant answer.
+     Served locally from backend/static/js/ instead of a CDN — adjust the
+     path below if your static files are mounted somewhere else. -->
+  <script src="{% static 'js/marked.min.js' %}"></script>
+  <script src="{% static 'js/dompurify.min.js' %}"></script>
+
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>

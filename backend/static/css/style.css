@@ -1,0 +1,687 @@
+/* =========================================================
+   Design tokens
+   Palette takes its cue from Persian caravanserai architecture:
+   warm sand plaster walls + firouzeh (turquoise) tilework —
+   tuned to sit alongside the RahaAgent brand mark (navy + teal).
+   ========================================================= */
+:root {
+  --bg: #F4EFE4;
+  --surface: #FFFFFF;
+  --surface-alt: #FBF8F1;
+  --ink: #2A2418;
+  --ink-soft: #7A7060;
+  --ink-faint: #A79E8C;
+  --line: #E6DEC9;
+
+  --accent: #14897E;
+  --accent-dark: #0E645C;
+  --accent-soft: #E6F4F1;
+  --accent-soft-2: #D3EDE9;
+
+  --error: #A73E2B;
+  --error-soft: #F8E7E1;
+
+  --tool-bg: #F7F3E7;
+  --tool-bg-hover: #F0EAD6;
+  --tool-border: #E6DDC4;
+
+  /* RahaAgent wordmark navy — used only for the logotype, kept out of
+     the general ink/accent system so the rest of the UI stays warm. */
+  --color-raha: #1B365D;
+
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-1: 0 1px 2px rgba(42, 36, 24, 0.06), 0 6px 18px rgba(42, 36, 24, 0.05);
+  --shadow-2: 0 10px 30px rgba(20, 137, 126, 0.14);
+  --font: 'Vazirmatn', 'Tahoma', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Subtle background texture reminiscent of tilework, kept very quiet */
+body {
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(20, 137, 126, 0.05), transparent 40%),
+    radial-gradient(circle at 85% 92%, rgba(20, 137, 126, 0.05), transparent 42%);
+}
+
+.app {
+  height: 100dvh;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-alt);
+  box-shadow: var(--shadow-1);
+}
+
+@media (min-width: 780px) {
+  .app {
+    margin-block: 18px;
+    height: calc(100dvh - 36px);
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+}
+
+/* ===================== HEADER ===================== */
+.app-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+/* A quiet two-tone accent line ties the header to the brand mark below
+   without adding any extra chrome. */
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-raha), var(--accent));
+  opacity: 0.55;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0; /* required so .brand-sub can ellipsis inside this flex row */
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(20, 137, 126, 0.10);
+}
+
+.brand-mark svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.brand-raha {
+  color: var(--color-raha);
+  font-weight: 800;
+}
+
+.brand-agent {
+  color: var(--accent-dark);
+  font-weight: 400;
+}
+
+.brand-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conn-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  flex: 0 0 auto;
+}
+
+.conn-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+.conn-status[data-state="connected"] .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.conn-status[data-state="connecting"] .dot {
+  background: #C79A3D;
+  animation: pulseDot 1.1s ease-in-out infinite;
+}
+
+.conn-status[data-state="disconnected"] .dot {
+  background: var(--error);
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+@media (max-width: 480px) {
+  .brand-sub { display: none; }
+}
+
+/* ===================== MESSAGE AREA ===================== */
+.chat-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px 16px 12px;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.empty-state {
+  margin: auto; /* centers the empty state within the flex chat-log */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-soft);
+  max-width: 320px;
+  padding: 36px 16px;
+}
+
+.empty-icon-img {
+  width: 60px;
+  height: 60px;
+  max-width: 100%;
+  object-fit: contain;
+  margin-bottom: 14px;
+  display: block;
+  opacity: 0.92;
+}
+
+.empty-state p { margin: 0; line-height: 1.9; font-size: 14px; }
+
+/* --- turn wrapper: one user message + one assistant response block --- */
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- user bubble: right-aligned per spec ---
+   NOTE: this container is inside an RTL document, so in a row flex
+   context "flex-start" resolves to the right edge and "flex-end" to
+   the left edge. Keep that in mind before touching these two rules. */
+.msg-row.user {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.bubble.user {
+  background: var(--accent);
+  color: #FCFEFD;
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+  padding: 11px 16px;
+  max-width: 78%;
+  font-size: 14.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 4px 14px rgba(20, 137, 126, 0.22);
+}
+
+/* --- assistant response column: opposite side of the user bubble --- */
+.assistant-block {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.assistant-stack {
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .bubble.user, .assistant-stack { max-width: 92%; }
+}
+
+/* message enter animation */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg-row.user, .assistant-block {
+  animation: riseIn 0.32s ease both;
+}
+
+/* ===================== TYPING DOTS ===================== */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+  padding: 13px 16px;
+  width: fit-content;
+}
+
+.typing-indicator span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  animation: dotBounce 1.1s ease-in-out infinite;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes dotBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ===================== TOOL CALL CARDS =====================
+   Deliberately "technical": muted neutral background, boxier corners,
+   monospace data — never to be mistaken for the conversational answer
+   bubble below. */
+.tool-card {
+  background: var(--tool-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: 13.5px;
+  box-shadow: 0 1px 2px rgba(42, 36, 24, 0.03);
+  animation: riseIn 0.28s ease both;
+}
+
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+}
+
+.tool-card-header:hover { background: var(--tool-bg-hover); }
+
+.tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+
+.tool-card[data-status="loading"] .tool-icon {
+  animation: iconPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 137, 126, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(20, 137, 126, 0); }
+}
+
+.tool-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-status-badge {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  flex: 0 0 auto;
+}
+
+.tool-card[data-status="done"] .tool-status-badge {
+  color: var(--accent-dark);
+}
+
+.tool-chevron {
+  flex: 0 0 auto;
+  color: var(--ink-faint);
+  transition: transform 0.2s ease;
+  display: flex;
+}
+
+.tool-card.expanded .tool-chevron {
+  transform: rotate(180deg);
+}
+
+.tool-card-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+  border-top: 1px solid transparent;
+}
+
+.tool-card.expanded .tool-card-body {
+  border-top: 1px solid var(--tool-border);
+}
+
+.tool-card-body-inner {
+  padding: 11px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tool-section-label {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin: 0 0 5px;
+}
+
+.tool-pre {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  direction: ltr;
+  text-align: left;
+  color: #45412F;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.tool-output-text {
+  font-size: 12.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+  font-family: 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ===================== ANSWER BUBBLE ===================== */
+/* This is the ordinary chat-bubble treatment for the final assistant
+   answer — fully rounded, no monospace, never collapsible — kept
+   visually distinct from the technical tool-card styling above. */
+.answer-bubble {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+  padding: 14px 17px;
+  font-size: 14.5px;
+  line-height: 1.9;
+  box-shadow: 0 1px 2px rgba(42, 36, 24, 0.03);
+}
+
+/* While a run is still streaming, content is set as plain text (no
+   markdown parsing yet) — preserve its line breaks until the final
+   markdown render replaces it. */
+.answer-bubble.streaming {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.answer-bubble:empty { display: none; }
+
+.answer-bubble p { margin: 0 0 10px; }
+.answer-bubble p:last-child { margin-bottom: 0; }
+
+.answer-bubble strong { font-weight: 700; color: var(--accent-dark); }
+
+.answer-bubble ul, .answer-bubble ol {
+  margin: 0 0 10px;
+  padding-inline-start: 22px;
+}
+
+.answer-bubble li { margin-bottom: 4px; }
+
+.answer-bubble h1, .answer-bubble h2, .answer-bubble h3 {
+  margin: 14px 0 8px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.answer-bubble h1 { font-size: 18px; }
+.answer-bubble h2 { font-size: 16.5px; }
+.answer-bubble h3 { font-size: 15px; }
+.answer-bubble > *:first-child { margin-top: 0; }
+
+.answer-bubble table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+
+.answer-bubble th, .answer-bubble td {
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: right;
+}
+
+.answer-bubble th {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.answer-bubble tr:nth-child(even) td {
+  background: var(--surface-alt);
+}
+
+.answer-bubble code {
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+.answer-bubble a { color: var(--accent-dark); }
+
+/* streaming caret while an answer is still arriving */
+.answer-bubble.streaming::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent);
+  margin-inline-start: 2px;
+  vertical-align: text-bottom;
+  animation: caretBlink 0.9s steps(1) infinite;
+}
+
+@keyframes caretBlink {
+  50% { opacity: 0; }
+}
+
+/* ===================== SOURCES PANEL ===================== */
+.sources-panel {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-2);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  animation: riseIn 0.3s ease both;
+}
+
+.sources-title {
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sources-list li {
+  color: #245B54;
+  line-height: 1.7;
+}
+
+/* ===================== ERROR BUBBLE ===================== */
+.error-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--error-soft);
+  border: 1px solid #EBC7BB;
+  color: var(--error);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  max-width: 86%;
+  animation: riseIn 0.3s ease both;
+}
+
+.error-bubble .err-icon { flex: 0 0 auto; font-size: 15px; margin-top: 1px; }
+
+/* ===================== COMPOSER ===================== */
+.composer {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+#composerForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 6px 6px 6px 6px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#composerForm:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#messageInput {
+  flex: 1 1 auto;
+  border: none;
+  background: transparent;
+  outline: none;
+  resize: none;
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.6;
+  padding: 8px 10px;
+  max-height: 140px;
+  color: var(--ink);
+}
+
+#messageInput::placeholder { color: var(--ink-faint); }
+
+#messageInput:disabled, #sendBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#sendBtn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#sendBtn svg { transform: scaleX(-1); } /* arrow points toward RTL "forward" */
+
+#sendBtn:hover:not(:disabled) {
+  background: var(--accent-dark);
+  transform: scale(1.04);
+  box-shadow: 0 3px 10px rgba(20, 137, 126, 0.35);
+}
+
+#sendBtn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* visible keyboard focus throughout */
+button:focus-visible,
+.tool-card-header:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+
+/* scrollbar, kept subtle */
+.chat-scroll::-webkit-scrollbar { width: 8px; }
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 10px;
+}
