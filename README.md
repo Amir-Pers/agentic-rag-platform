@@ -17,7 +17,8 @@ The project starts with a Hotel use case to implement and validate the core RAG 
 - Database: PostgreSQL
 - Vector Database: PostgreSQL + pgvector
 - External API: Open-Meteo
-- Frontend: Simple Django UI
+- Agent LLM: z-ai/glm-5.3-flash
+- Frontend: Django Channels, Websocket
 
 ---
 
@@ -865,45 +866,37 @@ the cancellation policy?
 
 ---
 
-## Phase 20 — Django Application Integration
+## Phase 20 — Django Application & Web Interface Integration
 
-Connect the validated Agentic RAG system to Django.
+Integrate the validated Agentic RAG system into Django and provide a simple web interface for interacting with the hotel agent.
 
-### Django Responsibilities
+### Django & Backend
 
-- [ ] API endpoints
-- [ ] Chat endpoint
-- [ ] Document upload endpoint
-- [ ] Chat sessions if required
-- [ ] Error handling
-- [ ] Connect Django to LangChain Agent
+* [x] Configure Django ASGI application
+* [x] Integrate Django Channels
+* [x] Configure WebSocket routing
+* [x] Create hotel chat consumer
+* [x] Connect Django to the LangChain Agent
+* [x] Stream Agent events through WebSocket
+* [x] Handle basic errors
+* [x] Configure static files
+* [x] Verify WebSocket connection
+* [x] Test Agent communication
 
-Example:
+### Web Interface
 
-```text
-POST /api/chat/
-POST /api/documents/upload/
-```
-
----
-
-## Phase 21 — Simple Web Interface
-
-Build only the UI required to demonstrate the system.
-
-- [ ] Create chat page
-- [ ] Add question input
-- [ ] Display Agent answer
-- [ ] Display sources
-- [ ] Add document upload
-- [ ] Display basic chat history if required
-- [ ] Test complete user flow
-
-> Keep the frontend simple. The main focus is the AI and Agentic RAG system.
+* [x] Create chat page
+* [x] Add question input and send button
+* [x] Display Agent responses
+* [x] Display connection status
+* [x] Add Markdown rendering
+* [x] Add DOMPurify sanitization
+* [x] Connect frontend to WebSocket
+* [x] Test complete chat flow
 
 ---
 
-## Phase 22 — Dynamic Organization & Department
+## Phase 21 — Dynamic Organization & Department
 
 Extend the validated Hotel MVP to support independent RAGs.
 
@@ -944,7 +937,7 @@ pgvector
 
 ---
 
-## Phase 23 — Multi-Tenant RAG Isolation & Permissions
+## Phase 22 — Multi-Tenant RAG Isolation & Permissions
 
 Ensure every Organization/Department/RAG can access only its own knowledge.
 
@@ -990,7 +983,7 @@ Filtered Retriever
 
 ---
 
-## Phase 24 — Dynamic Tools & External Integrations
+## Phase 23 — Dynamic Tools & External Integrations
 
 Make Tool availability configurable per Organization/Department.
 
@@ -1017,7 +1010,7 @@ Organization B
 
 ---
 
-## Phase 25 — End-to-End Testing
+## Phase 24 — End-to-End Testing
 
 Run the complete system after all major components are integrated.
 
@@ -1040,7 +1033,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 26 — Final Documentation
+## Phase 25 — Final Documentation
 
 - [ ] Final architecture diagram
 - [ ] Database ERD
@@ -1057,7 +1050,7 @@ Run the complete system after all major components are integrated.
 
 ---
 
-## Phase 27 — Final Demonstration
+## Phase 26 — Final Demonstration
 
 ### Basic RAG
 

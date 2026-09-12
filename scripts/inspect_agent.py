@@ -79,13 +79,13 @@ API_MODEL_IDS ={
     2: "deepseek/deepseek-v4-flash-0731",
     3: "anthropic/claude-sonnet-4.6",
     4: "tencent/hy4-preview",
-    5: "tencent/hy3-preview",
+    5: "openai/gpt-5",
     6: "x-ai/grok-4.6",
     7: "minimax/minimax-m2.1"
 }
 
-AGENT_PROVIDER: str | None = "openrouter"
-AGENT_MODEL: str | None = API_MODEL_IDS[1]
+AGENT_PROVIDER: str | None = "openrouter"   # "openrouter" or None
+AGENT_MODEL: str | None = API_MODEL_IDS[1]      # API_MODEL_IDS[i] or None 
 
 
 def get_agent_config() -> tuple[str, str]:
@@ -183,8 +183,8 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
     "قیمت اتاق هتل اسپیسناس پالاس برای منفی 2 نفر "
     "در تاریخ ۱۴۰۵/۰۶/۲۶ تا ۱۴۰۵/۰۶/۲۲ چقدر است؟ "
     "در این تاریح هوای تهرون چطور است؟ "
-    "این هاتل چه امکاناتی دارد؟ "
-    "اگر دو روز مانده به روزو لغو کنم چقدر باید هزینه بدم؟"
+    "این هاتل چه امکاناتی دارد؟ k"
+    "قوانین لقو روزو این هتل چیست؟"
     ),
 
     19: (
@@ -214,7 +214,7 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
 # Question Selection
 # -----------------------------------------------------------------------------
 
-QUESTION_ID: int | None = 6
+QUESTION_ID: int | None = 18
 
 QUESTION_TEXT: str | None = None
 
