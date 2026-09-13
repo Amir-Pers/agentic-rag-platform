@@ -13,7 +13,7 @@ Usage:
     python -m scripts.inspect_rag
 
 Outputs:
-    Saves output files to `scripts/output/test_pipeline/inspection_<timestamp>.txt`.
+    Saves output files to `scripts/output/inspect_rag/inspection_<timestamp>.txt`.
 """
 
 from datetime import datetime
@@ -48,7 +48,7 @@ SUGGESTION_QUESTIONS: dict[int, str] = {
         "و سپس با دانش خودت توضیح بده چرا صدا نمی‌تواند در خلأ منتشر شود."
 }
 
-QUESTION_ID: int | None = 2
+QUESTION_ID: int | None = 4
 QUESTION_TEXT: str | None = None
 
 # Retrieval & Scoring Hyperparameters
@@ -64,7 +64,7 @@ KEYWORD_WEIGHT: float = 0.2
 RERANKER_ENGINE: str =  "bge"  # Supported: "none", "bge", "jina", RERANKER_PROVIDER
 
 # Output Directory Setup
-OUTPUT_DIR = Path(__file__).parent / "output" / "test_pipeline"
+OUTPUT_DIR = Path(__file__).parent / "output" / "inspect_rag"
 
 
 def _format_chunk_output(index: int, chunk: dict[str, Any], show_reranker_score: bool = False) -> str:

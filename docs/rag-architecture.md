@@ -4,36 +4,31 @@
 
 The RAG system is designed as an independent core service that can be accessed by Django through an API or application interface.
 
-Django is responsible for the web/API layer, while the RAG and Agentic components remain independent from Django.
+Django is responsible for the real-time chat layer, while the RAG and Agentic components remain independent from Django. Document ingestion is a separate, offline CLI process and does not go through Django or any admin UI.
 
 ### High-Level Architecture
 
-```text
-                    ┌──────────────┐
-                    │    Admin     │
-                    └──────┬───────┘
-                           │ PDF Upload
-                           ▼
-                    ┌──────────────┐
-                    │    Django    │
-                    │   API / UI   │
-                    └──────┬───────┘
-                           │
-                           ▼
-                 ┌───────────────────┐
-                 │ Document Pipeline │
-                 └─────────┬─────────┘
-                           │
-                  Processing / Chunking
-                           │
-                        BGE-M3
-                           │
-                           ▼
-                    ┌──────────────┐
-                    │   pgvector   │
-                    └──────┬───────┘
-                           ▲
-                           │
+````text
+                    ┌────────────────────┐
+                    │  Offline CLI Tools  │
+                    │ (ingest_documents)  │
+                    └──────────┬──────────┘
+                               │ PDF
+                               ▼
+                    ┌────────────────────┐
+                    │ Document Pipeline  │
+                    └──────────┬──────────┘
+                               │
+                     Processing / Chunking
+                               │
+                            BGE-M3
+                               │
+                               ▼
+                        ┌──────────────┐
+                        │   pgvector   │
+                        └──────┬───────┘
+                               ▲
+                               │
 User ──→ Django ──→ Agent / RAG
                        │
                        ▼
@@ -71,7 +66,7 @@ User ──→ Django ──→ Agent / RAG
 
 The query path is:
 
-```text
+````text
 User
   ↓
 Django
@@ -85,7 +80,7 @@ Relevant Context
 Qwen3-8B
   ↓
 Answer + Sources
-```
+````
 
 ---
 
@@ -95,14 +90,13 @@ Answer + Sources
 
 Django is responsible for:
 
-* Web interface
+* Real-time chat interface (Channels / WebSocket)
 * API endpoints
-* Admin document upload
 * User interaction
 * Passing user requests to the RAG/Agent system
 * Returning results to the user
 
-Django is not responsible for the internal RAG logic.
+Django is not responsible for the internal RAG logic, and it is not the entry point for document ingestion — ingestion runs as a standalone CLI process, independent of the running web app.
 
 ### RAG Core
 
@@ -132,14 +126,12 @@ The RAG pipeline should therefore remain usable independently as a Tool.
 
 # 3. Document Ingestion Pipeline
 
-For the initial MVP, the system accepts PDF documents only.
+For the initial MVP, the system accepts PDF documents only. Ingestion is performed offline via CLI scripts against a local documents folder — there is no admin-panel upload flow.
 
-```text
-Admin
+````text
+Documents Folder (local PDFs)
   ↓
-Django
-  ↓
-PDF Storage
+CLI Ingestion Script
   ↓
 PDF Loader
   ↓
@@ -154,7 +146,7 @@ Chunking
 BGE-M3
   ↓
 PostgreSQL + pgvector
-```
+````
 
 ## 3.1 PDF Processing
 
@@ -174,7 +166,7 @@ Each chunk should preserve enough metadata to identify its original source.
 
 Initial metadata:
 
-```json
+````json
 {
   "document_id": 123,
   "document_name": "cancellation_policy.pdf",
@@ -182,13 +174,13 @@ Initial metadata:
   "section": "Cancellation Policy",
   "chunk_id": 456
 }
-```
+````
 
 The metadata structure may be extended later when dynamic and multi-tenant RAG is implemented.
 
 Future metadata may include:
 
-```text
+````text
 organization_id
 department_id
 rag_id
@@ -196,7 +188,7 @@ document_id
 page
 section
 chunk_id
-```
+````
 
 These fields are intentionally outside the scope of the initial MVP architecture.
 
@@ -208,7 +200,7 @@ The retrieval system must be configurable so that different retrieval strategies
 
 ## 4.1 Retrieval Architecture
 
-```text
+````text
                          User Query
                              │
                              ▼
@@ -238,13 +230,13 @@ The retrieval system must be configurable so that different retrieval strategies
                             │
                             ▼
                     Relevant Context
-```
+````
 
 ## 4.2 Semantic Search
 
 The semantic retrieval path uses BGE-M3.
 
-```text
+````text
 User Query
     ↓
 BGE-M3
@@ -254,7 +246,7 @@ Query Embedding
 pgvector
     ↓
 Semantic Candidates
-```
+````
 
 ## 4.3 BM25
 
@@ -277,20 +269,20 @@ Semantic and BM25 retrieval may each return a configurable number of candidates.
 
 Example:
 
-```text
+````text
 Semantic Candidate K = 20
 BM25 Candidate K     = 20
 
              ↓
 
         Candidate Pool
-```
+````
 
 ## 4.6 Reranking
 
 A reranker is an optional stage after candidate generation.
 
-```text
+````text
 Semantic / BM25
        ↓
 Candidate Pool
@@ -298,7 +290,7 @@ Candidate Pool
 Reranker
        ↓
 Final Top-K
-```
+````
 
 The reranker is responsible for selecting the most relevant chunks from the candidate pool.
 
@@ -308,23 +300,23 @@ The initial MVP does not require the reranker to be enabled.
 
 The retrieval system should support configuration for:
 
-```text
+````text
 retrieval_strategy
 semantic_candidate_k
 bm25_candidate_k
 final_top_k
 reranker
-```
+````
 
 Initial conceptual configuration:
 
-```text
+````text
 retrieval_strategy = semantic
 semantic_candidate_k = 20
 bm25_candidate_k = 20
 final_top_k = 5
 reranker = disabled
-```
+````
 
 These values are initial configuration choices and are not final optimized values.
 
@@ -336,7 +328,7 @@ Final values will be determined through evaluation.
 
 The answer generation stage uses Qwen3-8B.
 
-```text
+````text
 User Query
      │
      ▼
@@ -360,7 +352,7 @@ Qwen3-8B
      │
      ▼
 Answer
-```
+````
 
 ## 5.1 Grounded Generation
 
@@ -384,7 +376,7 @@ Source information comes from the metadata stored with retrieved chunks.
 
 Conceptually, a RAG response has the following structure:
 
-```json
+````json
 {
   "answer": "The cancellation is free up to 48 hours before check-in.",
   "sources": [
@@ -396,11 +388,11 @@ Conceptually, a RAG response has the following structure:
     }
   ]
 }
-```
+````
 
 ## 6.2 Source Responsibility
 
-```text
+````text
 Retriever
     ↓
 Relevant Chunks
@@ -408,7 +400,7 @@ Relevant Chunks
 Chunk Metadata
     ↓
 Sources
-```
+````
 
 The answer and its sources are therefore produced from separate responsibilities:
 
@@ -428,7 +420,7 @@ The system must explicitly handle questions that cannot be answered from the ava
 
 If retrieval does not produce sufficiently relevant context:
 
-```text
+````text
 User Query
     ↓
 Retrieval
@@ -436,16 +428,16 @@ Retrieval
 No Sufficiently Relevant Context
     ↓
 Information Not Found
-```
+````
 
 The system should return a response equivalent to:
 
-```json
+````json
 {
   "answer": "I could not find this information in the available documents.",
   "sources": []
 }
-```
+````
 
 ## 7.2 Insufficiently Relevant Context
 
@@ -453,7 +445,7 @@ A relevance threshold may later be used to determine whether retrieved context i
 
 Conceptually:
 
-```text
+````text
 retrieval_score >= threshold
         ↓
    Use Context
@@ -461,7 +453,7 @@ retrieval_score >= threshold
 retrieval_score < threshold
         ↓
    Information Not Found
-```
+````
 
 The threshold is intentionally not fixed at this stage.
 
@@ -473,13 +465,13 @@ The RAG system must not use the LLM's general knowledge to answer questions when
 
 The expected behavior is:
 
-```text
+````text
 No reliable context
         ↓
 No generated factual answer
         ↓
 Information Not Found
-```
+````
 
 ---
 
@@ -487,10 +479,10 @@ Information Not Found
 
 ## 8.1 Indexing Flow
 
-```text
-PDF
+````text
+PDF (local documents folder)
  ↓
-PDF Loader
+CLI Ingestion Script
  ↓
 Text Extraction
  ↓
@@ -503,11 +495,11 @@ Chunking
 BGE-M3
  ↓
 PostgreSQL + pgvector
-```
+````
 
 ## 8.2 Query Flow
 
-```text
+````text
 User Question
  ↓
 BGE-M3
@@ -525,7 +517,7 @@ Context Builder
 Qwen3-8B
  ↓
 Answer + Sources
-```
+````
 
 ---
 
@@ -533,20 +525,20 @@ Answer + Sources
 
 The following principles define the initial RAG architecture:
 
-1. Django is the application/API layer.
+1. Django is the real-time application/API layer.
 2. The RAG core remains independent from Django.
 3. PDF is the only supported document format in the initial MVP.
-4. BGE-M3 is the selected embedding model.
-5. PostgreSQL + pgvector is used for vector storage and semantic retrieval.
-6. Retrieval is configurable.
-7. Semantic Search is the initial retrieval baseline.
-8. BM25 and Hybrid Search are supported architectural options.
-9. Reranking is optional.
-10. Final Top-K is configurable.
-11. Qwen3-8B generates answers from retrieved context.
-12. The LLM must not invent missing information.
-13. Sources are returned as structured metadata.
-14. Source metadata is derived from retrieved chunks, not generated by the LLM.
-15. Unanswerable questions must result in an explicit "information not found" response.
-16. Retrieval thresholds and optimization parameters will be determined through evaluation rather than arbitrary fixed values.
-
+4. Document ingestion is a standalone, offline CLI process, independent of Django.
+5. BGE-M3 is the selected embedding model.
+6. PostgreSQL + pgvector is used for vector storage and semantic retrieval.
+7. Retrieval is configurable.
+8. Semantic Search is the initial retrieval baseline.
+9. BM25 and Hybrid Search are supported architectural options.
+10. Reranking is optional.
+11. Final Top-K is configurable.
+12. Qwen3-8B generates answers from retrieved context.
+13. The LLM must not invent missing information.
+14. Sources are returned as structured metadata.
+15. Source metadata is derived from retrieved chunks, not generated by the LLM.
+16. Unanswerable questions must result in an explicit "information not found" response.
+17. Retrieval thresholds and optimization parameters will be determined through evaluation rather than arbitrary fixed values.

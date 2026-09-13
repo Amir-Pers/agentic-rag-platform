@@ -14,7 +14,7 @@ The main flow is:
 ```text
 User
   ↓
-Django Backend
+Django Backend (Channels / WebSocket)
   ↓
 LangChain Agent
   ↓
@@ -22,14 +22,12 @@ LangChain Agent
 │ SQL Tools    │ RAG Tools    │ Weather Tool │ Date Tool    │
 └──────────────┴──────────────┴──────────────┴──────────────┘
   ↓
-Grounded Result
-  ↓
 Agent
   ↓
 Final Answer
 ```
 
-Django is responsible for the web/API layer, while the RAG and Agentic components remain independent from Django.
+Django is responsible for the real-time chat layer (Channels + WebSocket), while the RAG and Agentic components remain independent from Django. Document ingestion (PDF → chunks → embeddings) is a separate, offline CLI process — it does not go through Django or any admin UI.
 
 ---
 
@@ -55,66 +53,63 @@ The final grounded answer returned by the system is shown below.
 
 ## Architecture
 
-### High-Level Architecture
+### High-Level RAG Architecture
 
 ```text
-                    ┌──────────────┐
-                    │    Admin     │
-                    └──────┬───────┘
-                           │ PDF Upload
-                           ▼
-                    ┌──────────────┐
-                    │    Django    │
-                    │   API / UI   │
-                    └──────┬───────┘
-                           │
-                           ▼
-                 ┌───────────────────┐
-                 │ Document Pipeline │
-                 └─────────┬─────────┘
-                           │
-                 Processing / Chunking
-                           │
-                        BGE-M3
-                           │
-                           ▼
-                    ┌──────────────┐
-                    │   pgvector   │
-                    └──────┬───────┘
-                           ▲
-                           │
-User ──→ Django ──→ Agent / RAG
-                     │
-                     ▼
-                 Retrieval
-                     │
-            ┌────────┴────────┐
-            ▼                 ▼
-      Semantic Search       BM25
-            │                 │
-            └────────┬────────┘
-                     ▼
-               Hybrid Search
-                     │
-                     ▼
-              Candidate Pool
-                     │
-                     ▼
-                  Reranker
-                 (Optional)
-                     │
-                     ▼
-                Final Top-K
-                     │
-                     ▼
-               Relevant Context
-                     │
-                     ▼
-                  Qwen3-8B
-                     │
-             ┌───────┴───────┐
-             ▼               ▼
-           Answer         Sources
+                    ┌────────────────────┐
+                    │  Offline CLI Tools  │
+                    │ (ingest_documents)  │
+                    └──────────┬──────────┘
+                               │ PDF
+                               ▼
+                    ┌────────────────────┐
+                    │ Document Pipeline  │
+                    └──────────┬──────────┘
+                               │
+                     Processing / Chunking
+                               │
+                            BGE-M3
+                               │
+                               ▼
+                        ┌──────────────┐
+                        │   pgvector   │
+                        └──────┬───────┘
+                               ▲
+                               │
+User ──→ Django (Channels/WS) ──→ Agent / RAG
+                               │
+                               ▼
+                           Retrieval
+                               │
+                    ┌──────────┴──────────┐
+                    ▼                     ▼
+              Semantic Search           BM25
+                    │                     │
+                    └──────────┬──────────┘
+                               ▼
+                         Hybrid Search
+                               │
+                               ▼
+                        Candidate Pool
+                               │
+                               ▼
+                            Reranker
+                               │
+                               ▼
+                          Final Top-K
+                               │
+                               ▼
+                       Relevant Context
+                               │
+                               ▼
+                       Qwen3-8B (RAG LLM)
+                               │
+                               ▼
+                        Grounded Result
+                               │
+                       ┌───────┴───────┐
+                       ▼               ▼
+                     Answer         Sources
 ```
 
 ### RAG Pipeline
@@ -204,6 +199,7 @@ User Query
 | Layer                           | Technology                                                                 |
 | ------------------------------- | -------------------------------------------------------------------------- |
 | Backend                         | Django                                                                     |
+| Real-Time Layer                 | Django Channels, WebSocket (Daphne ASGI server)                           |
 | AI Framework                    | LangChain                                                                  |
 | LLM                             | Qwen3-8B                                                                   |
 | LLM Runtime (Development)       | Ollama                                                                     |
@@ -215,7 +211,7 @@ User Query
 | Vector Database                 | PostgreSQL + pgvector                                                      |
 | External API                    | Open-Meteo                                                                 |
 | Agent LLM                       | z-ai/glm-5.3-flash                                                         |
-| Frontend                        | Django Channels, WebSocket                                                 |
+| Frontend                        | Static HTML/CSS/JS chat UI, connected via WebSocket                       |
 
 ---
 
@@ -223,6 +219,31 @@ User Query
 
 ```text
 agentic-rag-platform/
+│
+├── backend/
+│   ├── manage.py
+│   │
+│   ├── config/
+│   │   ├── settings.py
+│   │   ├── asgi.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   │
+│   └── hotel/
+│       ├── consumers.py           # Agent-facing WebSocket consumer
+│       ├── routing.py             # WebSocket URL routing
+│       ├── models.py
+│       ├── admin.py
+│       ├── views.py
+│       │
+│       ├── services/
+│       │   └── hotel_queries.py
+│       │
+│       ├── management/
+│       │   └── commands/
+│       │       └── seed_data.py
+│       │
+│       └── migrations/
 │
 ├── agent/
 │   ├── agent.py
@@ -272,7 +293,7 @@ agentic-rag-platform/
 
 ## Features
 
-* **Document Ingestion:** PDF loading, text normalization, section extraction, token-based chunking.
+* **Document Ingestion (offline CLI):** PDF loading, text normalization, section extraction, token-based chunking — run via `scripts/ingest_documents`, independent of the running web app.
 * **Embeddings:** BGE-M3 with 1024-dimensional vectors.
 * **Vector Storage:** PostgreSQL + pgvector.
 * **Hybrid Retrieval:** Semantic search + BM25 / PostgreSQL FTS.
@@ -284,7 +305,7 @@ agentic-rag-platform/
 * **Unanswerable Questions:** Explicit "information not found" behavior.
 * **Agent Tools:** SQL, RAG, Weather, Date.
 * **Multi-Tool Agent:** Supports SQL + RAG + Weather + Date combinations.
-* **Django Web Interface:** WebSocket-based chat with Markdown rendering and sanitization.
+* **Real-Time Chat UI:** Django Channels/WebSocket backend with a static HTML/CSS/JS frontend, live tool-call visibility, and streamed Markdown-rendered answers.
 * **Evaluation:** Manual E2E evaluation, latency benchmark, token benchmark, retrieval tuning.
 
 ---
@@ -463,9 +484,9 @@ python backend/manage.py migrate
 python backend/manage.py seed_data --clear
 ```
 
-### 5. Ingest documents
+### 5. Ingest documents (offline, CLI only)
 
-Use the admin panel or the document ingestion pipeline to upload hotel PDFs.
+Document ingestion is a standalone CLI process — there is no admin-panel upload flow. Run it directly against the `documents/` folder:
 
 ```bash
 python -m scripts.create_rag_schema
@@ -475,9 +496,7 @@ python -m scripts.export_chunks
 
 ### 6. Open the chat interface
 
-Visit the Django web interface and start asking questions.
-
-Make sure the reranker is running.
+Make sure the reranker is running, then start the ASGI server from the `backend/` folder:
 
 ```bash
 cd ./backend
@@ -486,6 +505,8 @@ python manage.py collectstatic
 
 python -m daphne config.asgi:application
 ```
+
+Open the served chat page and start asking questions. The frontend connects to `ws://<host>/ws/chat/` and renders tool calls and the streamed answer live.
 
 ---
 
