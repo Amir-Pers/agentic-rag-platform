@@ -16,6 +16,7 @@ KNOWN_TOOL_NAMES = {
     "get_weather_tool",
     "search_hotel_knowledge_tool",
     "convert_date_to_gregorian_tool",
+    "query_database_tool",
 }
 
 

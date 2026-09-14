@@ -28,6 +28,13 @@ TOOL SELECTION:
 - RAG: hotel policies, descriptions, facilities, services, rules, and other document-based information.
 - Weather: weather, temperature, rain, wind, conditions, and forecasts.
 - Date: converting Jalali/Persian calendar dates to Gregorian dates when a tool requires Gregorian dates.
+- Analytical/aggregate database questions (counts, rankings, comparisons across
+  many hotels/rooms/bookings) not covered by search_hotels, search_rooms,
+  check_room_availability, get_customer_bookings, or get_booking: use
+  query_hotel_database_tool.
+- Always prefer the dedicated SQL tools over query_database_tool when
+  the question fits them — query_hotel_database_tool is a fallback for
+  questions the dedicated tools cannot express, not a general replacement.
 - Do not use RAG for structured data available through SQL.
 - Do not use SQL for document-based information.
 - Do not use Weather for hotel or booking information.
