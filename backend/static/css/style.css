@@ -372,11 +372,39 @@ body {
   50% { box-shadow: 0 0 0 6px rgba(20, 137, 126, 0); }
 }
 
-.tool-label {
+.tool-label-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.tool-label {
   color: var(--ink);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Raw backend function name (e.g. "search_hotels") — always shown
+   verbatim, styled as a small technical tag distinct from the Persian
+   label above it. */
+.tool-name-tag {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  direction: ltr;
+  unicode-bidi: embed;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border: 1px solid var(--tool-border);
+  border-radius: 5px;
+  padding: 1px 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

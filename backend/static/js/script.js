@@ -1,3 +1,7 @@
+/* =========================================================================
+ * دستیار مهمان‌نوازی — chat client
+ * Plain JS, no build step, no framework.
+ * ========================================================================= */
 
 /* -------------------------------------------------------------------------
  * PRODUCTION CONFIG
@@ -183,6 +187,18 @@ function handleToolCall(turn, msg) {
   labelEl.className = "tool-label";
   labelEl.textContent = labelWithHint(meta.loading, hint);
 
+  // Raw backend function name (e.g. "search_hotels"), shown verbatim —
+  // never translated or hardcoded — as a small ltr monospace tag next
+  // to the friendly Persian label.
+  const toolNameEl = document.createElement("span");
+  toolNameEl.className = "tool-name-tag";
+  toolNameEl.dir = "ltr";
+  toolNameEl.textContent = msg.tool;
+
+  const labelCol = document.createElement("span");
+  labelCol.className = "tool-label-col";
+  labelCol.append(labelEl, toolNameEl);
+
   const badgeEl = document.createElement("span");
   badgeEl.className = "tool-status-badge";
   badgeEl.textContent = "در حال انجام";
@@ -192,7 +208,7 @@ function handleToolCall(turn, msg) {
   chevron.innerHTML =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  header.append(iconEl, labelEl, badgeEl, chevron);
+  header.append(iconEl, labelCol, badgeEl, chevron);
 
   const body = document.createElement("div");
   body.className = "tool-card-body";
@@ -235,6 +251,7 @@ function handleToolCall(turn, msg) {
   turn.toolCards.set(String(msg.call_id), {
     cardEl: card,
     labelEl,
+    toolNameEl,
     badgeEl,
     body,
     bodyInner,
@@ -250,6 +267,7 @@ function handleToolResult(turn, msg) {
   const meta = getToolMeta(msg.tool || entry.tool);
   entry.cardEl.dataset.status = "done";
   entry.labelEl.textContent = labelWithHint(meta.done, entry.hint);
+  entry.toolNameEl.textContent = msg.tool || entry.tool;
   entry.badgeEl.textContent = "انجام شد";
 
   const outputLabel = document.createElement("p");
