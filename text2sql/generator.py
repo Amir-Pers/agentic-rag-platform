@@ -35,6 +35,9 @@ Rules:
 15. Use ORDER BY when sorting is required.
 16. Use LIMIT when the question asks for a limited number of results.
 17. Do not include a trailing semicolon.
+18. Never query system catalogs or metadata tables such as
+    information_schema.*, pg_catalog.*, or pg_stat_*. Only use the
+    tables explicitly listed in the schema above.
 
 Database schema:
 

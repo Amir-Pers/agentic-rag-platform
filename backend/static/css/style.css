@@ -332,7 +332,7 @@ body {
 .tool-card {
   background: var(--tool-bg);
   border: 1px solid var(--tool-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   overflow: hidden;
   font-size: 13.5px;
   box-shadow: 0 1px 2px rgba(42, 36, 24, 0.03);
@@ -347,6 +347,7 @@ body {
   cursor: pointer;
   user-select: none;
   background: transparent;
+  transition: background-color 0.15s ease;
 }
 
 .tool-card-header:hover { background: var(--tool-bg-hover); }
@@ -355,10 +356,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(20, 137, 126, 0.12);
   flex: 0 0 auto;
   font-size: 14px;
 }
@@ -368,19 +370,13 @@ body {
 }
 
 @keyframes iconPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 137, 126, 0.3); }
-  50% { box-shadow: 0 0 0 6px rgba(20, 137, 126, 0); }
-}
-
-.tool-label-col {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 1 1 auto;
-  min-width: 0;
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(20, 137, 126, 0.12), 0 0 0 0 rgba(20, 137, 126, 0.3); }
+  50% { box-shadow: inset 0 0 0 1px rgba(20, 137, 126, 0.12), 0 0 0 6px rgba(20, 137, 126, 0); }
 }
 
 .tool-label {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--ink);
   font-weight: 500;
   white-space: nowrap;
@@ -388,36 +384,37 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Raw backend function name (e.g. "search_hotels") — always shown
-   verbatim, styled as a small technical tag distinct from the Persian
-   label above it. */
-.tool-name-tag {
-  display: inline-block;
-  width: fit-content;
-  max-width: 100%;
-  direction: ltr;
-  unicode-bidi: embed;
-  font-family: 'SFMono-Regular', Consolas, monospace;
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  background: var(--surface-alt);
-  border: 1px solid var(--tool-border);
-  border-radius: 5px;
-  padding: 1px 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* Status shown as a small dot + label, echoing the connection-status
+   dot in the header for a consistent visual language. */
 .tool-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 11.5px;
   color: var(--ink-faint);
   flex: 0 0 auto;
 }
 
+.tool-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  flex: 0 0 auto;
+}
+
+.tool-card[data-status="loading"] .tool-status-badge::before {
+  background: #C79A3D;
+  animation: pulseDot 1.1s ease-in-out infinite;
+}
+
 .tool-card[data-status="done"] .tool-status-badge {
   color: var(--accent-dark);
+}
+
+.tool-card[data-status="done"] .tool-status-badge::before {
+  background: var(--accent);
 }
 
 .tool-chevron {
@@ -454,6 +451,52 @@ body {
   color: var(--ink-faint);
   font-weight: 600;
   margin: 0 0 5px;
+}
+
+/* A quiet dashed divider ahead of the "خروجی" heading only — it's the
+   second section of the card, so it gets a seam the first section
+   ("ورودی") doesn't need. */
+.tool-card-body-inner > .tool-section-label {
+  padding-top: 10px;
+  border-top: 1px dashed var(--tool-border);
+}
+
+/* Row that pairs the "ورودی" heading with the raw tool-name tag. */
+.tool-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 5px;
+}
+
+.tool-section-header .tool-section-label {
+  margin: 0;
+}
+
+/* Raw backend function name (e.g. "search_hotels") — always shown
+   verbatim, styled as a small technical tag next to the "ورودی"
+   heading, distinct from the Persian section label. */
+.tool-name-tag {
+  display: inline-block;
+  width: fit-content;
+  max-width: 60%;
+  flex: 0 0 auto;
+  direction: ltr;
+  unicode-bidi: embed;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border: 1px solid var(--tool-border);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  padding: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tool-pre {

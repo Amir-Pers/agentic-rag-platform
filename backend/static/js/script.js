@@ -32,6 +32,8 @@ const TOOL_LABELS = {
   get_weather_tool: { icon: "☁️", loading: "در حال بررسی وضعیت آب‌وهوا...", done: "وضعیت آب‌وهوا دریافت شد" },
   search_hotel_knowledge_tool: { icon: "📖", loading: "در حال جستجو در پایگاه دانش هتل...", done: "جستجو در پایگاه دانش انجام شد" },
   convert_date_to_gregorian_tool: { icon: "🗓️", loading: "در حال تبدیل تاریخ...", done: "تبدیل تاریخ انجام شد" },
+  query_database_tool: { icon: "🗄️", loading: "در حال پرس‌وجو از پایگاه داده...", done: "پرس‌وجوی پایگاه داده انجام شد" },
+  search_knowledge_base_tool: { icon: "📚", loading: "در حال جستجو در پایگاه دانش...", done: "جستجوی پایگاه دانش انجام شد" },
 };
 
 function getToolMeta(toolName) {
@@ -111,6 +113,19 @@ function scrollToBottom() {
   chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
+// "Stick to bottom" pattern: only auto-scroll on new content if the user
+// was already at (or very near) the bottom. Otherwise a long streamed
+// answer would yank the view back down on every chunk and make it
+// impossible to scroll up to read earlier messages while it's typing.
+const STICK_THRESHOLD_PX = 48;
+
+function isNearBottom() {
+  return (
+    chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight <=
+    STICK_THRESHOLD_PX
+  );
+}
+
 function hideEmptyState() {
   if (emptyState) emptyState.remove();
 }
@@ -164,6 +179,7 @@ function clearTypingIndicator(turn) {
 /* ---------------------- tool_call / tool_result ---------------------- */
 
 function handleToolCall(turn, msg) {
+  const stick = isNearBottom();
   clearTypingIndicator(turn);
 
   const meta = getToolMeta(msg.tool);
@@ -187,18 +203,6 @@ function handleToolCall(turn, msg) {
   labelEl.className = "tool-label";
   labelEl.textContent = labelWithHint(meta.loading, hint);
 
-  // Raw backend function name (e.g. "search_hotels"), shown verbatim —
-  // never translated or hardcoded — as a small ltr monospace tag next
-  // to the friendly Persian label.
-  const toolNameEl = document.createElement("span");
-  toolNameEl.className = "tool-name-tag";
-  toolNameEl.dir = "ltr";
-  toolNameEl.textContent = msg.tool;
-
-  const labelCol = document.createElement("span");
-  labelCol.className = "tool-label-col";
-  labelCol.append(labelEl, toolNameEl);
-
   const badgeEl = document.createElement("span");
   badgeEl.className = "tool-status-badge";
   badgeEl.textContent = "در حال انجام";
@@ -208,21 +212,33 @@ function handleToolCall(turn, msg) {
   chevron.innerHTML =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  header.append(iconEl, labelCol, badgeEl, chevron);
+  header.append(iconEl, labelEl, badgeEl, chevron);
 
   const body = document.createElement("div");
   body.className = "tool-card-body";
   const bodyInner = document.createElement("div");
   bodyInner.className = "tool-card-body-inner";
 
-  const inputLabel = document.createElement("p");
+  // Raw backend function name (e.g. "search_hotels"), shown verbatim —
+  // never translated or hardcoded — as a small ltr monospace tag next
+  // to the "ورودی" (input) section heading.
+  const toolNameEl = document.createElement("span");
+  toolNameEl.className = "tool-name-tag";
+  toolNameEl.dir = "ltr";
+  toolNameEl.textContent = msg.tool;
+
+  const inputHeaderRow = document.createElement("div");
+  inputHeaderRow.className = "tool-section-header";
+  const inputLabel = document.createElement("span");
   inputLabel.className = "tool-section-label";
   inputLabel.textContent = "ورودی";
+  inputHeaderRow.append(inputLabel, toolNameEl);
+
   const inputPre = document.createElement("pre");
   inputPre.className = "tool-pre";
   inputPre.textContent = safePrettyJSON(msg.input);
 
-  bodyInner.appendChild(inputLabel);
+  bodyInner.appendChild(inputHeaderRow);
   bodyInner.appendChild(inputPre);
   body.appendChild(bodyInner);
 
@@ -243,7 +259,7 @@ function handleToolCall(turn, msg) {
   });
 
   turn.stack.appendChild(card);
-  scrollToBottom();
+  if (stick) scrollToBottom();
 
   // call_id is an opaque string (e.g. a UUID) from the backend — never
   // assume it's numeric/sequential, and key the map on it verbatim so
@@ -305,6 +321,7 @@ function safePrettyJSON(value) {
  * ---------------------------------------------------------------------- */
 
 function handleAnswerChunk(turn, msg) {
+  const stick = isNearBottom();
   clearTypingIndicator(turn);
 
   const runId = String(msg.run_id);
@@ -319,10 +336,11 @@ function handleAnswerChunk(turn, msg) {
 
   entry.text += msg.content || "";
   entry.bubbleEl.textContent = entry.text; // plain text during streaming — no markdown yet
-  scrollToBottom();
+  if (stick) scrollToBottom();
 }
 
 function handleAnswerEnd(turn, msg) {
+  const stick = isNearBottom();
   const runId = String(msg.run_id);
   const entry = turn.answerRuns.get(runId);
   if (!entry) return; // answer_end for a run we never saw a chunk for
@@ -335,7 +353,7 @@ function handleAnswerEnd(turn, msg) {
 
   entry.bubbleEl.classList.remove("streaming");
   entry.bubbleEl.innerHTML = renderMarkdown(entry.text); // parsed once, on completion
-  scrollToBottom();
+  if (stick) scrollToBottom();
 }
 
 /* ------------------------------ sources -------------------------------- */
@@ -343,6 +361,8 @@ function handleAnswerEnd(turn, msg) {
 function handleSources(turn, msg) {
   const entries = (msg.sources || []).filter((s) => s && s.file);
   if (entries.length === 0) return;
+
+  const stick = isNearBottom();
 
   const panel = document.createElement("div");
   panel.className = "sources-panel";
@@ -364,12 +384,13 @@ function handleSources(turn, msg) {
   panel.appendChild(title);
   panel.appendChild(list);
   turn.stack.appendChild(panel);
-  scrollToBottom();
+  if (stick) scrollToBottom();
 }
 
 /* -------------------------------- error --------------------------------- */
 
 function handleError(turn, msg) {
+  const stick = isNearBottom();
   clearTypingIndicator(turn);
 
   const bubble = document.createElement("div");
@@ -379,7 +400,7 @@ function handleError(turn, msg) {
     msg.message || "خطایی رخ داد. لطفاً دوباره تلاش کنید.";
 
   turn.stack.appendChild(bubble);
-  scrollToBottom();
+  if (stick) scrollToBottom();
 }
 
 /* -------------------------------------------------------------------------
