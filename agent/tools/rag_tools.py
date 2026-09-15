@@ -5,6 +5,13 @@ from langchain_core.tools import tool
 from tools.rag_tool import search_hotel_knowledge
 
 
+def _format_rag_error() -> str:
+    return (
+        "خطا در جست‌وجوی پایگاه دانش: "
+        "در حال حاضر امکان دریافت این اطلاعات وجود ندارد."
+    )
+
+
 @tool
 def search_hotel_knowledge_tool(
     question: str,
@@ -26,19 +33,27 @@ def search_hotel_knowledge_tool(
     Do not use this tool for hotel database searches such as
     hotel listings, room prices, customer bookings, or room availability.
     """
-    result = search_hotel_knowledge(
-        question=question,
-        top_k=top_k,
-        candidate_top_k=candidate_top_k,
-        semantic_top_k=semantic_top_k,
-        keyword_top_k=keyword_top_k,
-        keyword_engine=keyword_engine,
-        semantic_weight=semantic_weight,
-        keyword_weight=keyword_weight,
-        reranker=reranker,
-    )
 
-    return result.answer
+    try:
+        result = search_hotel_knowledge(
+            question=question,
+            top_k=top_k,
+            candidate_top_k=candidate_top_k,
+            semantic_top_k=semantic_top_k,
+            keyword_top_k=keyword_top_k,
+            keyword_engine=keyword_engine,
+            semantic_weight=semantic_weight,
+            keyword_weight=keyword_weight,
+            reranker=reranker,
+        )
+
+        return result.answer
+
+    except ValueError as exc:
+        return f"ورودی نامعتبر برای جست‌وجوی پایگاه دانش: {exc}"
+
+    except Exception:
+        return _format_rag_error()
 
 
 RAG_TOOLS = [
