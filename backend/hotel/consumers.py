@@ -2,12 +2,15 @@ from __future__ import annotations
 
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
-from agent.agent import create_hotel_agent
+from agent.agent import create_hotel_agent, create_generic_agent
+
+
+AGENT_MODE_ID = 1 # 1 = hotel_agent, 2 = generic_agent
 
 
 _agent = None
 
-KNOWN_TOOL_NAMES = {
+HOTEL_TOOL_NAMES = {
     "search_hotels",
     "search_rooms",
     "check_room_availability",
@@ -19,11 +22,27 @@ KNOWN_TOOL_NAMES = {
     "query_database_tool",
 }
 
+GENERIC_TOOL_NAMES = {
+    "get_weather_tool",
+    "convert_date_to_gregorian_tool",
+    "search_knowledge_base_tool",
+    "query_database_tool",
+}
+
+KNOWN_TOOL_NAMES = (
+    HOTEL_TOOL_NAMES if AGENT_MODE_ID == 1 else GENERIC_TOOL_NAMES
+)
+
 
 def get_agent():
     global _agent
     if _agent is None:
-        _agent = create_hotel_agent()
+        if AGENT_MODE_ID == 1:
+            _agent = create_hotel_agent()
+        elif AGENT_MODE_ID == 2:
+            _agent = create_generic_agent()
+        else:
+            raise ValueError(f"Unknown AGENT_MODE_ID: {AGENT_MODE_ID}")
     return _agent
 
 
