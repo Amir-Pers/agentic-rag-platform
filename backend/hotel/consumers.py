@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import asyncio
+
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
 from agent.agent import create_hotel_agent, create_generic_agent
 
 
-AGENT_MODE_ID = 1 # 1 = hotel_agent, 2 = generic_agent
+AGENT_MODE_ID = 1  # 1 = hotel_agent, 2 = generic_agent
 
 
 _agent = None
@@ -48,12 +50,21 @@ def get_agent():
 
 class HotelAgentConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
+        self._agent_task: asyncio.Task | None = None
         await self.accept()
 
     async def disconnect(self, close_code):
-        pass
+        if self._agent_task and not self._agent_task.done():
+            self._agent_task.cancel()
 
     async def receive_json(self, content, **kwargs):
+        msg_type = content.get("type")
+
+        if msg_type == "stop_generation":
+            if self._agent_task and not self._agent_task.done():
+                self._agent_task.cancel()
+            return
+
         question = (content.get("message") or "").strip()
 
         if not question:
@@ -63,8 +74,18 @@ class HotelAgentConsumer(AsyncJsonWebsocketConsumer):
             })
             return
 
+        if self._agent_task and not self._agent_task.done():
+            self._agent_task.cancel()
+
+        self._agent_task = asyncio.create_task(
+            self._run_agent_safely(question)
+        )
+
+    async def _run_agent_safely(self, question: str):
         try:
             await self.run_agent(question)
+        except asyncio.CancelledError:
+            raise
         except Exception as exc:
             await self.send_json({
                 "type": "error",
@@ -76,73 +97,77 @@ class HotelAgentConsumer(AsyncJsonWebsocketConsumer):
         sources = []
         tool_run_ids: set[str] = set()
 
-        async for event in agent.astream_events(
+        event_stream = agent.astream_events(
             {"messages": [{"role": "user", "content": question}]},
             version="v2",
-        ):
-            kind = event.get("event")
-            run_id = str(event.get("run_id"))
-            parent_ids = {str(p) for p in event.get("parent_ids", [])}
+        )
 
-            if kind == "on_tool_start":
-                if event["name"] not in KNOWN_TOOL_NAMES:
-                    continue  # ابزار داخلی/پنهان (مثل tool ساختگی structured output)
+        try:
+            async for event in event_stream:
+                kind = event.get("event")
+                run_id = str(event.get("run_id"))
+                parent_ids = {str(p) for p in event.get("parent_ids", [])}
 
-                tool_run_ids.add(run_id)
+                if kind == "on_tool_start":
+                    if event["name"] not in KNOWN_TOOL_NAMES:
+                        continue  
 
-                await self.send_json({
-                    "type": "tool_call",
-                    "call_id": run_id,
-                    "tool": event["name"],
-                    "input": event["data"].get("input"),
-                })
+                    tool_run_ids.add(run_id)
 
-            elif kind == "on_tool_end":
-                if event["name"] not in KNOWN_TOOL_NAMES:
-                    continue
-
-                output = event["data"].get("output")
-                output_text = getattr(output, "content", output)
-
-                await self.send_json({
-                    "type": "tool_result",
-                    "call_id": run_id,
-                    "tool": event["name"],
-                    "output": str(output_text),
-                })
-
-                if event["name"] == "search_hotel_knowledge_tool":
-                    sources.extend(_extract_sources(output))
-
-            elif kind == "on_chat_model_stream":
-                # اگه این فراخوانی مدل، داخل یکی از ابزارهای ماست
-                # (مثلاً همون LLM داخلی RAG برای structured output)،
-                # نادیده بگیر — جزو جواب نهایی agent نیست.
-                if parent_ids & tool_run_ids:
-                    continue
-
-                chunk = event["data"]["chunk"]
-                text = getattr(chunk, "content", "")
-
-                if text:
                     await self.send_json({
-                        "type": "answer_chunk",
-                        "run_id": run_id,
-                        "content": text,
+                        "type": "tool_call",
+                        "call_id": run_id,
+                        "tool": event["name"],
+                        "input": event["data"].get("input"),
                     })
 
-            elif kind == "on_chat_model_end":
-                if parent_ids & tool_run_ids:
-                    continue
+                elif kind == "on_tool_end":
+                    if event["name"] not in KNOWN_TOOL_NAMES:
+                        continue
 
-                message = event["data"].get("output")
-                tool_calls = getattr(message, "tool_calls", None)
+                    output = event["data"].get("output")
+                    output_text = getattr(output, "content", output)
 
-                await self.send_json({
-                    "type": "answer_end",
-                    "run_id": run_id,
-                    "discard": bool(tool_calls),
-                })
+                    await self.send_json({
+                        "type": "tool_result",
+                        "call_id": run_id,
+                        "tool": event["name"],
+                        "output": str(output_text),
+                    })
+
+                    if event["name"] == "search_hotel_knowledge_tool":
+                        sources.extend(_extract_sources(output))
+
+                elif kind == "on_chat_model_stream":
+                    if parent_ids & tool_run_ids:
+                        continue
+
+                    chunk = event["data"]["chunk"]
+                    text = getattr(chunk, "content", "")
+
+                    if text:
+                        await self.send_json({
+                            "type": "answer_chunk",
+                            "run_id": run_id,
+                            "content": text,
+                        })
+
+                elif kind == "on_chat_model_end":
+                    if parent_ids & tool_run_ids:
+                        continue
+
+                    message = event["data"].get("output")
+                    tool_calls = getattr(message, "tool_calls", None)
+
+                    await self.send_json({
+                        "type": "answer_end",
+                        "run_id": run_id,
+                        "discard": bool(tool_calls),
+                    })
+
+        except asyncio.CancelledError:
+            await event_stream.aclose()
+            raise
 
         if sources:
             await self.send_json({

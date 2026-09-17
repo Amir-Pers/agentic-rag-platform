@@ -91,6 +91,9 @@ const messageInput = document.getElementById("messageInput");
 const sendBtn = document.getElementById("sendBtn");
 const connStatusEl = document.getElementById("connStatus");
 const connStatusText = document.getElementById("connStatusText");
+const newChatBtn = document.getElementById("newChatBtn");
+const scrollToBottomWrap = document.getElementById("scrollToBottomWrap");
+const scrollToBottomBtn = document.getElementById("scrollToBottomBtn");
 
 /* -------------------------------------------------------------------------
  * Markdown rendering (marked.js + DOMPurify, both loaded via CDN in index.html)
@@ -126,6 +129,44 @@ function isNearBottom() {
   );
 }
 
+// Floating "پیام جدید ↓" button. This tracks *unseen* content, not just
+// "not at the bottom right now": it turns on only when something new
+// arrives while the user is away, and turns off once they've actually
+// been back at the bottom — scrolling away again afterward (with nothing
+// new arriving) must NOT bring it back.
+let hasUnseenContent = false;
+
+function updateJumpButton() {
+  scrollToBottomBtn.classList.toggle("visible", hasUnseenContent);
+}
+
+// New content arrived: if the user was already at the bottom, follow it
+// down (and there's nothing "unseen"); otherwise flag it as unseen so
+// the jump button appears.
+function followOrMarkUnseen(wasStickingToBottom) {
+  if (wasStickingToBottom) {
+    scrollToBottom();
+  } else {
+    hasUnseenContent = true;
+  }
+  updateJumpButton();
+}
+
+// Being back at (or near) the bottom — by any means: manual scroll,
+// the jump button, or sending a message — marks everything as seen.
+function markSeenIfAtBottom() {
+  if (isNearBottom()) hasUnseenContent = false;
+  updateJumpButton();
+}
+
+chatScroll.addEventListener("scroll", markSeenIfAtBottom, { passive: true });
+
+scrollToBottomBtn.addEventListener("click", () => {
+  scrollToBottom();
+  hasUnseenContent = false;
+  updateJumpButton();
+});
+
 function hideEmptyState() {
   if (emptyState) emptyState.remove();
 }
@@ -151,7 +192,7 @@ function createUserMessage(text) {
 
   turnEl.appendChild(userRow);
   turnEl.appendChild(assistantBlock);
-  chatLog.appendChild(turnEl);
+  chatLog.insertBefore(turnEl, scrollToBottomWrap); // keep the sticky anchor row last
 
   // Typing indicator shown until the first server event for this turn arrives.
   const typingEl = document.createElement("div");
@@ -160,6 +201,8 @@ function createUserMessage(text) {
   assistantStack.appendChild(typingEl);
 
   scrollToBottom();
+  hasUnseenContent = false;
+  updateJumpButton();
 
   return {
     stack: assistantStack,
@@ -259,7 +302,7 @@ function handleToolCall(turn, msg) {
   });
 
   turn.stack.appendChild(card);
-  if (stick) scrollToBottom();
+  followOrMarkUnseen(stick);
 
   // call_id is an opaque string (e.g. a UUID) from the backend — never
   // assume it's numeric/sequential, and key the map on it verbatim so
@@ -336,7 +379,7 @@ function handleAnswerChunk(turn, msg) {
 
   entry.text += msg.content || "";
   entry.bubbleEl.textContent = entry.text; // plain text during streaming — no markdown yet
-  if (stick) scrollToBottom();
+  followOrMarkUnseen(stick);
 }
 
 function handleAnswerEnd(turn, msg) {
@@ -353,7 +396,35 @@ function handleAnswerEnd(turn, msg) {
 
   entry.bubbleEl.classList.remove("streaming");
   entry.bubbleEl.innerHTML = renderMarkdown(entry.text); // parsed once, on completion
-  if (stick) scrollToBottom();
+  addCopyButton(entry.bubbleEl, entry.text);
+  followOrMarkUnseen(stick);
+}
+
+/* Small "کپی پاسخ" button added to a finished answer bubble. Copies the
+ * raw (pre-markdown) text — plain and predictable to paste elsewhere. */
+const COPY_ICON = '<svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>' +
+  '<svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+
+function addCopyButton(bubbleEl, rawText) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "copy-answer-btn";
+  btn.setAttribute("aria-label", "کپی پاسخ");
+  btn.innerHTML = COPY_ICON;
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(rawText);
+      btn.classList.add("copied");
+      btn.setAttribute("aria-label", "کپی شد");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.setAttribute("aria-label", "کپی پاسخ");
+      }, 1500);
+    } catch (e) {
+      console.error("Copying the answer failed:", e);
+    }
+  });
+  bubbleEl.appendChild(btn);
 }
 
 /* ------------------------------ sources -------------------------------- */
@@ -384,7 +455,7 @@ function handleSources(turn, msg) {
   panel.appendChild(title);
   panel.appendChild(list);
   turn.stack.appendChild(panel);
-  if (stick) scrollToBottom();
+  followOrMarkUnseen(stick);
 }
 
 /* -------------------------------- error --------------------------------- */
@@ -395,22 +466,102 @@ function handleError(turn, msg) {
 
   const bubble = document.createElement("div");
   bubble.className = "error-bubble";
-  bubble.innerHTML = `<span class="err-icon">⚠️</span><span></span>`;
-  bubble.querySelector("span:last-child").textContent =
-    msg.message || "خطایی رخ داد. لطفاً دوباره تلاش کنید.";
 
+  const icon = document.createElement("span");
+  icon.className = "err-icon";
+  icon.textContent = "⚠️";
+
+  const textWrap = document.createElement("div");
+  textWrap.className = "err-text-wrap";
+
+  const textEl = document.createElement("span");
+  textEl.textContent = msg.message || "خطایی رخ داد. لطفاً دوباره تلاش کنید.";
+  textWrap.appendChild(textEl);
+
+  if (lastUserMessageText) {
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "err-retry-btn";
+    retryBtn.textContent = "تلاش مجدد";
+    retryBtn.addEventListener("click", () => {
+      if (isGenerating || !socket || socket.readyState !== WebSocket.OPEN) return;
+      sendMessage(lastUserMessageText);
+    });
+    textWrap.appendChild(retryBtn);
+  }
+
+  bubble.append(icon, textWrap);
   turn.stack.appendChild(bubble);
-  if (stick) scrollToBottom();
+  followOrMarkUnseen(stick);
 }
 
 /* -------------------------------------------------------------------------
- * Input bar enable/disable
+ * Input bar enable/disable + generating/stop mode
  * ---------------------------------------------------------------------- */
+
+let isGenerating = false;
 
 function setComposerEnabled(enabled) {
   messageInput.disabled = !enabled;
-  sendBtn.disabled = !enabled;
+  // While a response is generating, the button stays enabled (as Stop)
+  // regardless of the text input's state — see enterGeneratingMode().
+  if (!isGenerating) sendBtn.disabled = !enabled;
   if (enabled) messageInput.focus();
+}
+
+function enterGeneratingMode() {
+  isGenerating = true;
+  sendBtn.disabled = false;
+  sendBtn.classList.add("stop-mode");
+  sendBtn.setAttribute("aria-label", "توقف پاسخ");
+  sendBtn.title = "توقف پاسخ";
+}
+
+function exitGeneratingMode() {
+  isGenerating = false;
+  sendBtn.classList.remove("stop-mode");
+  sendBtn.setAttribute("aria-label", "ارسال پیام");
+  sendBtn.removeAttribute("title");
+}
+
+/* Stops the UI from displaying any further output for the in-flight turn
+ * and immediately frees up the composer. NOTE: this is a client-side-only
+ * stop — the WS protocol here has no cancellation message, so the backend
+ * agent call may keep running in the background until it finishes on its
+ * own; the frontend simply ignores whatever it sends after this point
+ * (see the `if (!activeTurn...) return` guard in routeMessage). Wire a
+ * real `socket.send(JSON.stringify({type: "stop_generation", ...}))` here
+ * once the backend supports cancelling the agent run.
+ */
+function stopGenerating() {
+  if (!activeTurn) return;
+  const turn = activeTurn;
+  activeTurn = null;
+
+  // Tell the backend to actually cancel the in-flight agent run. This is a
+  // no-op today unless the backend consumer is updated to handle it — see
+  // the prompt for that change. Guarded so a slow/late click after the
+  // socket already closed doesn't throw.
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ type: "stop_generation" }));
+  }
+
+  turn.answerRuns.forEach((entry) => {
+    if (entry.bubbleEl.classList.contains("streaming")) {
+      entry.bubbleEl.classList.remove("streaming");
+      entry.bubbleEl.innerHTML = renderMarkdown(entry.text);
+      addCopyButton(entry.bubbleEl, entry.text);
+    }
+  });
+  turn.toolCards.forEach((entry) => {
+    if (entry.cardEl.dataset.status === "loading") {
+      entry.cardEl.dataset.status = "stopped";
+      entry.badgeEl.textContent = "متوقف شد";
+    }
+  });
+
+  exitGeneratingMode();
+  setComposerEnabled(true);
 }
 
 function finishTurn(turn) {
@@ -420,6 +571,7 @@ function finishTurn(turn) {
     // backend ever sends "done" without a matching answer_end.
     turn.answerRuns.forEach((entry) => entry.bubbleEl.classList.remove("streaming"));
   }
+  exitGeneratingMode();
   setComposerEnabled(true);
 }
 
@@ -464,6 +616,7 @@ function connect() {
 
   socket.addEventListener("close", () => {
     setConnStatus("disconnected", "اتصال قطع شد — در حال تلاش مجدد…");
+    exitGeneratingMode(); // a dropped connection means nothing is generating anymore
     setComposerEnabled(false);
     scheduleReconnect();
   });
@@ -517,6 +670,7 @@ function routeMessage(msg) {
       break;
     case "error":
       if (activeTurn) handleError(activeTurn, msg);
+      exitGeneratingMode();
       setComposerEnabled(true);
       activeTurn = null;
       break;
@@ -529,17 +683,27 @@ function routeMessage(msg) {
  * Sending a message
  * ---------------------------------------------------------------------- */
 
+let lastUserMessageText = "";
+
 function sendMessage(text) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return;
 
+  lastUserMessageText = text;
   activeTurn = createUserMessage(text);
   setComposerEnabled(false);
+  enterGeneratingMode();
 
   socket.send(JSON.stringify({ message: text }));
 }
 
 composerForm.addEventListener("submit", (e) => {
   e.preventDefault();
+
+  if (isGenerating) {
+    stopGenerating();
+    return;
+  }
+
   const text = messageInput.value.trim();
   if (!text || messageInput.disabled) return;
 
@@ -555,6 +719,43 @@ messageInput.addEventListener("keydown", (e) => {
     composerForm.requestSubmit();
   }
 });
+
+/* -------------------------------------------------------------------------
+ * Suggestion chips (empty state) — fill the composer and send immediately.
+ * ---------------------------------------------------------------------- */
+document.querySelectorAll(".suggestion-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    if (messageInput.disabled || isGenerating) return;
+    messageInput.value = chip.textContent.trim();
+    composerForm.requestSubmit();
+  });
+});
+
+/* -------------------------------------------------------------------------
+ * New chat — clears the visible conversation and restores the empty state.
+ * This only resets the UI; it doesn't reconnect the socket, since the
+ * backend consumer here treats every incoming message independently
+ * (see run_agent) rather than keeping cross-message history tied to the
+ * connection.
+ * ---------------------------------------------------------------------- */
+function startNewChat() {
+  if (isGenerating) stopGenerating();
+
+  chatLog.querySelectorAll(".turn").forEach((el) => el.remove());
+  if (!document.body.contains(emptyState)) {
+    chatLog.insertBefore(emptyState, scrollToBottomWrap);
+  }
+
+  activeTurn = null;
+  lastUserMessageText = "";
+  hasUnseenContent = false;
+  messageInput.value = "";
+  autoResizeTextarea();
+  setComposerEnabled(!!(socket && socket.readyState === WebSocket.OPEN));
+  updateJumpButton();
+}
+
+newChatBtn.addEventListener("click", startNewChat);
 
 function autoResizeTextarea() {
   messageInput.style.height = "auto";

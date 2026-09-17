@@ -174,6 +174,33 @@ body {
   flex: 0 0 auto;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.new-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.new-chat-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--accent-soft-2);
+}
+
 .conn-status .dot {
   width: 8px;
   height: 8px;
@@ -217,6 +244,49 @@ body {
   gap: 18px;
 }
 
+/* Sticky "jump to bottom" anchor. It's the permanent last child of
+   chat-log; height:0 keeps it out of normal flow sizing, and
+   position:sticky makes it float just above the composer edge
+   whenever the user has scrolled away from the true bottom. The
+   button itself is hidden unless JS adds .visible (see script.js). */
+.scroll-anchor-row {
+  position: sticky;
+  bottom: 10px;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.scroll-to-bottom-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.scroll-to-bottom-btn.visible {
+  display: inline-flex;
+  animation: riseIn 0.2s ease both;
+}
+
+.scroll-to-bottom-btn:hover {
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
 .empty-state {
   margin: auto; /* centers the empty state within the flex chat-log */
   display: flex;
@@ -240,6 +310,41 @@ body {
 }
 
 .empty-state p { margin: 0; line-height: 1.9; font-size: 14px; }
+
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.suggestion-chip {
+  font-family: var(--font);
+  font-size: 12.5px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.suggestion-chip:hover {
+  background: var(--accent-soft-2);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(20, 137, 126, 0.15);
+}
+
+.suggestion-chip:active { transform: translateY(0); }
+
+.suggestion-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 
 /* --- turn wrapper: one user message + one assistant response block --- */
 .turn {
@@ -417,6 +522,12 @@ body {
   background: var(--accent);
 }
 
+/* Left in-flight because the user hit Stop mid-response. */
+.tool-card[data-status="stopped"] .tool-status-badge::before {
+  background: var(--ink-faint);
+  animation: none;
+}
+
 .tool-chevron {
   flex: 0 0 auto;
   color: var(--ink-faint);
@@ -530,6 +641,7 @@ body {
    answer — fully rounded, no monospace, never collapsible — kept
    visually distinct from the technical tool-card styling above. */
 .answer-bubble {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
@@ -538,6 +650,44 @@ body {
   line-height: 1.9;
   box-shadow: 0 1px 2px rgba(42, 36, 24, 0.03);
 }
+
+/* Small, always-faintly-visible (not hover-only, so it's reachable on
+   touch) copy button pinned to the bubble's top-inline-end corner —
+   only added once the answer has finished streaming. */
+.copy-answer-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.copy-answer-btn:hover,
+.copy-answer-btn:focus-visible {
+  opacity: 1;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.copy-answer-btn.copied {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.copy-answer-btn svg { width: 14px; height: 14px; }
+.copy-answer-btn .icon-check { display: none; }
+.copy-answer-btn.copied .icon-copy { display: none; }
+.copy-answer-btn.copied .icon-check { display: block; }
 
 /* While a run is still streaming, content is set as plain text (no
    markdown parsing yet) — preserve its line breaks until the final
@@ -670,6 +820,31 @@ body {
 
 .error-bubble .err-icon { flex: 0 0 auto; font-size: 15px; margin-top: 1px; }
 
+.err-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.err-retry-btn {
+  flex: 0 0 auto;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--error);
+  background: var(--surface);
+  border: 1px solid #EBC7BB;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.err-retry-btn:hover { background: #FBEFEA; transform: translateY(-1px); }
+.err-retry-btn:active { transform: translateY(0); }
+
 /* ===================== COMPOSER ===================== */
 .composer {
   flex: 0 0 auto;
@@ -732,10 +907,26 @@ body {
 
 #sendBtn svg { transform: scaleX(-1); } /* arrow points toward RTL "forward" */
 
+#sendBtn .icon-stop { display: none; }
+
+/* Stop mode: shown while a response is being generated, so the user can
+   interrupt it instead of waiting for it to finish. */
+#sendBtn.stop-mode {
+  background: var(--ink);
+}
+
+#sendBtn.stop-mode .icon-send { display: none; }
+#sendBtn.stop-mode .icon-stop { display: block; }
+
 #sendBtn:hover:not(:disabled) {
   background: var(--accent-dark);
   transform: scale(1.04);
   box-shadow: 0 3px 10px rgba(20, 137, 126, 0.35);
+}
+
+#sendBtn.stop-mode:hover:not(:disabled) {
+  background: #000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
 }
 
 #sendBtn:active:not(:disabled) {
